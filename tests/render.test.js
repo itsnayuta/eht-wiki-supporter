@@ -21,7 +21,7 @@ import ChallengersLeague from '../src/components/ChallengersLeague.vue';
 function stripTags(html) {
   return html
     .replace(/<[^>]+>/g, ' ')
-    .replace(/Andante An가자미|Bell 꼬벨|Stella 꼬뱀별/g, 'Contributor')
+    .replace(/Andante An가자미|Bell 꼬벨/g, 'Contributor')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -42,6 +42,10 @@ describe('Vue Component Rendering Verification', () => {
     expect(visibleText).toContain('Máy Tính Tốc Độ Đánh');
     expect(visibleText).toContain('Nguồn Nhận Xu Di Tích');
     expect(visibleText).toContain('Bảng Điểm Danh Dự Theo Hạng');
+    expect(visibleText).toContain('Tác giả: Đạo nhân - Uyển Nhi Tương Tư');
+    expect(html).toMatch(/href="https:\/\/discord\.gg\/KKRZhUFUbC"[^>]*>Chiến Thần Hội<\/a>/);
+    expect(html).toMatch(/href="https:\/\/www\.youtube\.com\/@its-suns"[^>]*>Suns so bad<\/a>/);
+    expect(visibleText).not.toContain('Thuật ngữ Việt hóa đối chiếu');
     expect(visibleText).not.toMatch(/[가-힣]/);
   });
 

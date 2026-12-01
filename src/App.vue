@@ -43,10 +43,12 @@
         <ChallengersLeague v-show="activeTab === 'league'" />
 
         <div class="maker">
+          <div>Tác giả: Đạo nhân - Uyển Nhi Tương Tư</div>
+          <div>Cộng đồng Discord: <a href="https://discord.gg/KKRZhUFUbC" target="_blank" rel="noopener noreferrer">Chiến Thần Hội</a></div>
+          <div>Youtube: <a href="https://www.youtube.com/@its-suns" target="_blank" rel="noopener noreferrer">Suns so bad</a></div>
           <div v-for="(credit, i) in currentCredits" :key="i">
             {{ credit.role === 'creator' ? t.common.creditCreator : t.common.creditEditor }}: {{ credit.name }}
           </div>
-          <div>Thuật ngữ Việt hóa đối chiếu theo Thư Viện Evil Hunter Tycoon VN</div>
         </div>
       </main>
     </div>
@@ -106,18 +108,6 @@ export default {
         ],
         move: [{ role: 'creator', name: 'Bell 꼬벨' }],
         kills: [{ role: 'creator', name: 'Bell 꼬벨' }],
-        rune: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        dogam: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        pet: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        formation: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        league: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        equipGrade: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        relic: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        unique: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        tempering: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        personalities: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        jobSkills: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
-        worldBossWeapons: [{ role: 'creator', name: 'Stella 꼬뱀별' }],
       },
     };
   },
