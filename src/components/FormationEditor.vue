@@ -39,26 +39,6 @@
             {{ side === 'mine' ? t.formation.mineBoard : t.formation.enemyBoard }}
           </span>
           <span class="formation-count">{{ unitCount(side) }} / {{ maxUnits }}</span>
-          <button class="formation-share" @click="exportSide(side)">{{ t.formation.exportBtn }}</button>
-          <button class="formation-share" @click="openLoad(side)">{{ t.formation.loadBtn }}</button>
-          <button class="formation-clear" :disabled="!unitCount(side)" @click="clearSide(side)">{{ t.formation.clearBtn }}</button>
-        </div>
-
-        <div v-if="shareBox.side === side" class="formation-share-box">
-          <textarea
-            v-model="shareBox.text"
-            class="formation-share-text"
-            rows="2"
-            :aria-label="shareBox.mode === 'export' ? 'Mã đội hình đã xuất' : 'Ô dán mã đội hình'"
-            :placeholder="shareBox.mode === 'export' ? '' : t.formation.pastePlaceholder"
-            @focus="$event.target.select()"
-          ></textarea>
-          <div class="formation-share-actions">
-            <button v-if="shareBox.mode === 'export'" @click="copyShare">{{ t.formation.copyBtn }}</button>
-            <button v-else @click="loadSide(side)">{{ t.formation.applyBtn }}</button>
-            <button @click="shareBox.side = null">{{ t.formation.closeBtn }}</button>
-          </div>
-          <p v-if="shareBox.message" class="formation-share-msg" role="status">{{ shareBox.message }}</p>
         </div>
 
         <div class="formation-board-area">
@@ -84,6 +64,29 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div class="formation-side-actions" role="group" :aria-label="'Thao tác đội hình ' + sideLabel(side)">
+          <button class="formation-share" @click="exportSide(side)">{{ t.formation.exportBtn }}</button>
+          <button class="formation-share" @click="openLoad(side)">{{ t.formation.loadBtn }}</button>
+          <button class="formation-clear" :disabled="!unitCount(side)" @click="clearSide(side)">{{ t.formation.clearBtn }}</button>
+        </div>
+
+        <div v-if="shareBox.side === side" class="formation-share-box">
+          <textarea
+            v-model="shareBox.text"
+            class="formation-share-text"
+            rows="2"
+            :aria-label="shareBox.mode === 'export' ? 'Mã đội hình đã xuất' : 'Ô dán mã đội hình'"
+            :placeholder="shareBox.mode === 'export' ? '' : t.formation.pastePlaceholder"
+            @focus="$event.target.select()"
+          ></textarea>
+          <div class="formation-share-actions">
+            <button v-if="shareBox.mode === 'export'" @click="copyShare">{{ t.formation.copyBtn }}</button>
+            <button v-else @click="loadSide(side)">{{ t.formation.applyBtn }}</button>
+            <button @click="shareBox.side = null">{{ t.formation.closeBtn }}</button>
+          </div>
+          <p v-if="shareBox.message" class="formation-share-msg" role="status">{{ shareBox.message }}</p>
         </div>
 
         <details v-if="unitCount(side)" class="formation-move">
@@ -578,6 +581,16 @@ export default {
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
+}
+
+.formation-side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.formation-side-actions button {
+  min-height: 44px;
 }
 
 .formation-side-name {

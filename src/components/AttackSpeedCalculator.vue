@@ -326,5 +326,30 @@ export default {
   .weapon-fields {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .attack-result {
+    padding: 10px;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 600px) {
+  .attack-fields,
+  .attack-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .attack-fields {
+    align-items: end;
+  }
+
+  .attack-value {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .attack-value span {
+    font-size: 0.75rem;
+  }
 }
 </style>

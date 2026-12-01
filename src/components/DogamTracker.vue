@@ -1,31 +1,34 @@
 <template>
   <div class="dogam-container">
     <h1>Bộ Sưu Tập &amp; Rương</h1>
-    <h3>{{ t.dogam.priorityTitle }}</h3>
-    <p class="rune-note">{{ t.dogam.priorityDesc }}</p>
-    <div class="dogam-scroll">
-      <table class="dogam-priority">
-        <thead>
-          <tr>
-            <th>{{ t.dogam.boxCol }}</th>
-            <th>{{ t.dogam.remainCountCol }}</th>
-            <th>{{ t.dogam.remainRateCol }}</th>
-            <th>{{ t.dogam.expectedCol }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="b in boxStats" :key="b.id" :class="{ 'best-box': b.id === bestBoxId }">
-            <td class="box-name">
-              {{ b.label }}
-              <span v-if="b.id === bestBoxId" class="best-badge">{{ t.dogam.bestBadge }}</span>
-            </td>
-            <td>{{ b.remainCount }} / {{ b.total }}{{ t.dogam.typesUnit }}</td>
-            <td class="remain-rate">{{ b.remainRate }}%</td>
-            <td>{{ b.expected === null ? t.dogam.done : b.expected + t.dogam.timesUnit }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <details class="dogam-recommendations">
+      <summary>{{ t.dogam.priorityTitle }}</summary>
+      <p class="rune-note">{{ t.dogam.priorityDesc }}</p>
+      <div class="dogam-scroll">
+        <table class="dogam-priority">
+          <thead>
+            <tr>
+              <th>{{ t.dogam.boxCol }}</th>
+              <th>{{ t.dogam.remainCountCol }}</th>
+              <th>{{ t.dogam.remainRateCol }}</th>
+              <th>{{ t.dogam.expectedCol }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="b in boxStats" :key="b.id" :class="{ 'best-box': b.id === bestBox?.id }">
+              <td class="box-name">
+                {{ b.label }}
+                <span v-if="b.id === bestBox?.id" class="best-badge">{{ t.dogam.bestBadge }}</span>
+              </td>
+              <td>{{ b.remainCount }} / {{ b.total }}{{ t.dogam.typesUnit }}</td>
+              <td class="remain-rate">{{ b.remainRate }}%</td>
+              <td>{{ b.expected === null ? t.dogam.done : b.expected + t.dogam.timesUnit }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p v-if="bestBox" class="dogam-recommended">{{ bestBox.label }} · {{ bestBox.remainRate }}% cơ hội nhận món mới</p>
 
     <div class="dogam-sections" role="tablist" aria-label="Phân mục Bộ Sưu Tập">
       <button
@@ -210,12 +213,12 @@ export default {
         };
       });
     },
-    bestBoxId() {
+    bestBox() {
       const best = this.boxStats.reduce(
         (acc, b) => (b.remainRate > acc.remainRate ? b : acc),
         { remainRate: 0, id: null }
       );
-      return best.remainRate > 0 ? best.id : null;
+      return best.remainRate > 0 ? best : null;
     },
     visibleSetGroups() {
       const groups = [];
@@ -317,6 +320,23 @@ export default {
 </script>
 
 <style scoped>
+.dogam-recommendations {
+  padding: 0 12px;
+  border: 1px solid var(--eht-border);
+  border-radius: 8px;
+}
+
+.dogam-recommendations summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 700;
+}
+
+.dogam-recommended {
+  margin: 6px 0 16px;
+  font-size: 0.875rem;
+}
+
 .dogam-search {
   display: grid;
   gap: 4px;
@@ -607,5 +627,12 @@ export default {
 
 .dogam-guide li {
   margin-bottom: 5px;
+}
+@media (max-width: 600px) {
+  .dogam-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
 }
 </style>

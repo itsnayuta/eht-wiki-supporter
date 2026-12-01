@@ -7,26 +7,28 @@
     </label>
     <template v-if="kind === 'tempering'">
       <p>Trang bị cấp SSS và L (Tối Thượng) có xác suất xuất hiện từng dòng giống nhau. Khoảng số là giá trị N(%) trong mô tả dòng.</p>
-      <div class="reference-scroll" tabindex="0" role="region" aria-label="Bảng dòng tôi luyện">
-        <table>
-          <thead>
-            <tr>
-              <th>Tên dòng chỉ số</th>
-              <th>Cộng dồn</th>
-              <th>Xác suất rơi</th>
-              <th>Bậc SSS (%)</th>
-              <th>Bậc L (%)</th>
+      <div class="reference-scroll">
+        <table class="stacked-reference tempering-table" role="table" aria-label="Bảng dòng tôi luyện">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Tên dòng chỉ số</th>
+              <th scope="col" role="columnheader">Cộng dồn</th>
+              <th scope="col" role="columnheader">Xác suất rơi</th>
+              <th scope="col" role="columnheader">Bậc SSS (%)</th>
+              <th scope="col" role="columnheader">Bậc L (%)</th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="o in matchingRows" :key="o.name">
-              <td>{{ o.name }}</td>
-              <td>{{ o.stack ? 'Có thể' : 'Không' }}</td>
-              <td>{{ o.chance.toFixed(2) }}%</td>
-              <td>{{ o.sss }}</td>
-              <td>{{ o.legendary }}</td>
+          <tbody role="rowgroup">
+            <tr v-for="o in matchingRows" :key="o.name" role="row">
+              <th scope="row" role="rowheader">{{ o.name }}</th>
+              <td role="cell"><span class="stacked-label" aria-hidden="true">Cộng dồn</span>{{ o.stack ? 'Có thể' : 'Không' }}</td>
+              <td role="cell"><span class="stacked-label" aria-hidden="true">Xác suất rơi</span>{{ o.chance.toFixed(2) }}%</td>
+              <td role="cell"><span class="stacked-label" aria-hidden="true">Bậc SSS (%)</span>{{ o.sss }}</td>
+              <td role="cell"><span class="stacked-label" aria-hidden="true">Bậc L (%)</span>{{ o.legendary }}</td>
             </tr>
-            <tr v-if="!matchingRows.length"><td colspan="5">Không tìm thấy dòng tôi luyện phù hợp.</td></tr>
+            <tr v-if="!matchingRows.length" role="row">
+              <td class="stacked-full" role="cell" colspan="5">Không tìm thấy dòng tôi luyện phù hợp.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -36,27 +38,29 @@
       </a>
     </template>
     <template v-else>
-      <div class="personality-legend" aria-label="Chú thích nhóm tính cách">
+      <div class="personality-legend" role="group" aria-label="Chú thích nhóm tính cách">
         <span v-for="(label, category) in personalityCategories" :key="category" :class="['legend-pill', 'personality-' + category]">
           {{ label }}
         </span>
       </div>
-      <div class="reference-scroll" tabindex="0" role="region" aria-label="Bảng tính cách">
-        <table>
-          <thead>
-            <tr>
-              <th>Tính cách</th>
-              <th>Hiệu ứng</th>
-              <th>Phân loại</th>
+      <div class="reference-scroll">
+        <table class="stacked-reference personality-table" role="table" aria-label="Bảng tính cách">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Tính cách</th>
+              <th scope="col" role="columnheader">Phân loại</th>
+              <th scope="col" role="columnheader">Hiệu ứng</th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="p in matchingRows" :key="p.name">
-              <td :class="'personality-' + p.category">{{ p.name }}</td>
-              <td :class="'personality-' + p.category">{{ p.effect }}</td>
-              <td :class="'personality-' + p.category">{{ personalityCategories[p.category] }}</td>
+          <tbody role="rowgroup">
+            <tr v-for="p in matchingRows" :key="p.name" role="row">
+              <th scope="row" role="rowheader">{{ p.name }}</th>
+              <td role="cell"><span :class="'personality-' + p.category">{{ personalityCategories[p.category] }}</span></td>
+              <td class="personality-effect" role="cell">{{ p.effect }}</td>
             </tr>
-            <tr v-if="!matchingRows.length"><td colspan="3">Không tìm thấy tính cách phù hợp.</td></tr>
+            <tr v-if="!matchingRows.length" role="row">
+              <td class="stacked-full" role="cell" colspan="3">Không tìm thấy tính cách phù hợp.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -68,6 +72,7 @@
 </template>
 
 <script>
+import '../styles/referenceTables.css';
 import { temperingOptions, personalities, personalityCategories } from '../data/referenceData';
 import { searchText } from '../utils/searchText';
 
@@ -95,10 +100,13 @@ export default {
   font-weight: 600;
 }
 
+.reference-filter input[type="search"] {
+  min-width: 0;
+  min-height: 44px;
+  font-size: 16px;
+}
+
 .reference-info {
-  max-width: 1100px;
-  margin: 8px auto;
-  padding: 0 8px;
   text-align: left;
 }
 
@@ -108,42 +116,60 @@ export default {
 }
 
 .reference-scroll {
-  overflow-x: auto;
   margin: 16px 0;
 }
 
 table {
-  width: 100%;
-  min-width: 560px;
   table-layout: auto;
+  width: 100%;
   text-align: left;
   border-collapse: collapse;
   font-size: 14px;
 }
 
-th,
-td {
-  padding: 11px 12px;
-  border: 1px solid var(--eht-border);
-}
-
-th {
+thead th {
   background: var(--eht-surface-2);
-  color: var(--eht-gold);
-  white-space: nowrap;
+  color: var(--eht-gold-ink);
 }
 
-.reference-scroll:focus-visible {
-  outline: 2px solid var(--eht-gold);
-  outline-offset: 2px;
+tbody th {
+  font-weight: 700;
 }
 
-tbody tr:nth-child(even) {
-  background: var(--eht-surface-2);
+.tempering-table td:not(.stacked-full) {
+  font-variant-numeric: tabular-nums;
 }
 
-td:not(:first-child) {
-  min-width: 65px;
+@media (min-width: 701px) {
+  th,
+  td {
+    padding: 11px 12px;
+    border: 1px solid var(--eht-border);
+  }
+
+  .tempering-table th:not(:first-child),
+  .tempering-table td:not(.stacked-full) {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .personality-table th:nth-child(2) {
+    width: 18%;
+  }
+}
+
+@media (max-width: 700px) {
+  .personality-table {
+    --stacked-columns: minmax(0, 1fr) fit-content(45%);
+  }
+
+  .personality-table tbody th {
+    grid-column: auto;
+  }
+
+  .personality-table .personality-effect {
+    grid-column: 1 / -1;
+  }
 }
 
 a {
@@ -177,7 +203,7 @@ a {
 }
 
 .personality-negative {
-  color: var(--eht-danger-ink);
+  color: var(--eht-crimson);
   font-weight: 600;
 }
 

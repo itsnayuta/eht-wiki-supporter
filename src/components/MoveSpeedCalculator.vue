@@ -16,7 +16,7 @@
           <option value="30">{{ t.move.ranks.U }}</option>
         </select>
       </label>
-      <div class="move-field">
+      <div class="move-field move-slider-field">
         <label for="move-building">Công trình thị trấn <small>(0–50%)</small></label>
         <div class="move-slider">
           <input type="range" min="0" max="50" aria-label="Thanh trượt công trình thị trấn (%)" v-model.number="moveBuffs.building" />
@@ -30,7 +30,7 @@
           <option :value="value">{{ t.common.applied }} (+{{ value }}%)</option>
         </select>
       </label>
-      <div class="move-field">
+      <div class="move-field move-slider-field">
         <label for="move-secret">Bí pháp <small>(0–15%)</small></label>
         <div class="move-slider">
           <input type="range" min="0" max="15" aria-label="Thanh trượt bí pháp (%)" v-model.number="moveBuffs.secret" />
@@ -159,6 +159,9 @@ export default {
 
 <style scoped>
 .move-summary {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -199,6 +202,33 @@ export default {
 .move-field :is(input, select) {
   min-width: 0;
   width: 100%;
+}
+
+@media (max-width: 1020px) {
+  .move-summary {
+    top: 70px;
+  }
+
+  .move-field :is(input, select) {
+    scroll-margin-block-start: 150px;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 600px) {
+  .move-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .move-slider-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 520px) {
+  .move-summary {
+    position: static;
+  }
 }
 
 .move-field small {

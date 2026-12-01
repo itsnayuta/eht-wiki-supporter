@@ -1,13 +1,12 @@
 <template>
   <div class="equip-grade-container">
     <h1>Bảng Phân Cấp Chỉ Số Trang Bị</h1>
-    <div class="equip-grade-tabs" role="tablist" aria-label="Bậc trang bị">
+    <div class="equip-grade-tabs" role="group" aria-label="Bậc trang bị">
       <button
         v-for="g in equipGrades"
         :key="g.id"
-        role="tab"
-        :aria-selected="equipGradeTier === g.id"
-        :class="{ active: equipGradeTier === g.id }"
+        type="button"
+        :aria-pressed="equipGradeTier === g.id"
         @click="equipGradeTier = g.id"
       >
         {{ g.id }}
@@ -15,35 +14,27 @@
     </div>
 
     <h2>{{ currentEquipGrade.label }}</h2>
+    <p id="equip-grade-scroll-hint" class="matrix-hint">Vuốt ngang hoặc dùng phím mũi tên để xem thêm các bậc.</p>
 
-    <div class="rune-scroll">
+    <div
+      v-for="group in gradeGroups"
+      :key="group.key"
+      class="matrix-region"
+      tabindex="0"
+      role="region"
+      :aria-label="group.label"
+      aria-describedby="equip-grade-scroll-hint"
+    >
       <table class="equip-grade-table">
         <thead>
           <tr>
-            <th class="equip-opt-head">Dòng Chung Trang Bị</th>
-            <th v-for="h in equipTierHeaders" :key="h" :style="headStyle(h)">{{ h }}</th>
+            <th class="equip-opt-head" :class="{ weapon: group.key === 'weapon' }" scope="col">{{ group.label }}</th>
+            <th v-for="h in equipTierHeaders" :key="h" :style="headStyle(h)" scope="col">{{ h }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, i) in currentEquipGrade.common" :key="i">
-            <td class="equip-opt">{{ row.opts }}</td>
-            <td v-for="(val, j) in row.v" :key="j" class="grade-val" :style="cellVars(j)">{{ val }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="rune-scroll">
-      <table class="equip-grade-table">
-        <thead>
-          <tr>
-            <th class="equip-opt-head weapon">Dòng Riêng Vũ Khí</th>
-            <th v-for="h in equipTierHeaders" :key="h" :style="headStyle(h)">{{ h }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, i) in currentEquipGrade.weapon" :key="i">
-            <td class="equip-opt">{{ row.opts }}</td>
+          <tr v-for="row in currentEquipGrade[group.key]" :key="row.opts">
+            <th class="equip-opt" scope="row">{{ row.opts }}</th>
             <td v-for="(val, j) in row.v" :key="j" class="grade-val" :style="cellVars(j)">{{ val }}</td>
           </tr>
         </tbody>
@@ -61,7 +52,13 @@
 </template>
 
 <script>
+import '../styles/referenceTables.css';
 import { equipGrades, equipTierHeaders, equipGradeColors } from '../data/equipGradeData';
+
+const gradeGroups = [
+  { key: 'common', label: 'Dòng Chung Trang Bị' },
+  { key: 'weapon', label: 'Dòng Riêng Vũ Khí' },
+];
 
 export default {
   name: 'EquipGradeTable',
@@ -69,6 +66,7 @@ export default {
     return {
       equipGrades,
       equipTierHeaders,
+      gradeGroups,
       equipGradeTier: 'Khởi Thủy',
     };
   },
@@ -80,7 +78,7 @@ export default {
   methods: {
     headStyle(h) {
       const c = equipGradeColors[h];
-      return c ? { backgroundColor: c.head, color: '#ffffff' } : {};
+      return c ? { backgroundColor: c.head, color: h === 'MAX' || h === 'S' ? '#101419' : '#ffffff' } : {};
     },
     cellVars(j) {
       const c = equipGradeColors[equipTierHeaders[j]];
@@ -93,12 +91,12 @@ export default {
 <style scoped>
 .equip-grade-container {
   margin-top: 8px;
+  container-type: inline-size;
 }
 
 .equip-grade-tabs {
   display: flex;
   gap: 8px;
-  justify-content: center;
   margin-bottom: 14px;
   flex-wrap: wrap;
 }
@@ -107,6 +105,7 @@ export default {
   flex: 1 1 30%;
   max-width: 170px;
   min-height: 44px;
+  padding-inline: 8px;
   font-size: 14px;
   font-weight: 700;
   border-radius: 8px;
@@ -116,34 +115,49 @@ export default {
   cursor: pointer;
 }
 
-.equip-grade-tabs button.active {
-  background: var(--eht-gold);
+.equip-grade-tabs button[aria-pressed="true"] {
+  background: var(--eht-gold-soft);
   border-color: var(--eht-gold);
-  color: #18140d;
+  color: var(--eht-gold-ink);
 }
 
-.rune-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+.matrix-region {
+  margin-bottom: 16px;
 }
 
 .equip-grade-table {
-  table-layout: auto;
+  table-layout: fixed;
   width: 100%;
-  font-size: 13px;
-  margin-bottom: 16px;
+  font-size: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .equip-grade-table th,
 .equip-grade-table td {
-  padding: 8px 10px;
-  border: 1px solid var(--eht-border);
+  padding: 9px 10px;
+  border: 0 solid var(--eht-border);
+  border-width: 0 1px 1px 0;
+}
+
+.equip-grade-table thead th {
+  border-top-width: 1px;
+}
+
+.equip-grade-table th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  border-inline-start-width: 1px;
+  border-inline-end-color: var(--eht-border-strong);
+  text-align: left;
 }
 
 .equip-grade-table .equip-opt-head {
+  width: 44%;
   background: var(--eht-surface-2);
-  color: var(--eht-gold);
-  text-align: left;
+  color: var(--eht-gold-ink);
 }
 
 .equip-grade-table .equip-opt-head.weapon {
@@ -151,11 +165,35 @@ export default {
 }
 
 .equip-grade-table .equip-opt {
-  text-align: left;
-  font-weight: 700;
-  white-space: normal;
-  min-width: 160px;
+  font-weight: 600;
   background: var(--eht-surface);
+}
+
+@container (max-width: 500px) {
+  .equip-grade-table {
+    min-width: 352px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .equip-grade-table th,
+  .equip-grade-table td {
+    padding: 8px 6px;
+  }
+
+  .equip-grade-table .equip-opt-head {
+    width: 8.5rem;
+  }
+
+  .equip-grade-table thead th:nth-child(2) {
+    width: 3rem;
+  }
+}
+
+@container (max-width: 351px) {
+  .matrix-hint {
+    display: block;
+  }
 }
 
 .grade-val {
@@ -165,7 +203,7 @@ export default {
   text-align: center;
 }
 
-:global(html[data-theme="light"]) .grade-val {
+html[data-theme="light"] .grade-val {
   background-color: var(--grade-bg-light);
   color: #1e242b;
 }

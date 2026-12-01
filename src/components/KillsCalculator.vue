@@ -5,11 +5,12 @@
       <button ref="fillNowButton" type="button" class="kills-now" @click="fillCurrentTime">{{ t.kills.fillNow }}</button>
       <button type="button" @click="addKillsRecord">{{ t.kills.addRow }}</button>
     </div>
-    <p v-if="!hasRate" class="kills-status" role="status">
-      {{ hasCompleteRecord ? 'Nhập đủ hai mốc liên tiếp để tính Kill / Giờ.' : 'Nhập thời gian và tổng số quái của Trưởng làng để ghi mốc đầu tiên.' }}
+    <p class="kills-status" role="status">
+      <template v-if="latestRate !== null">Tốc độ gần nhất <strong>{{ latestRate.toLocaleString('vi-VN') }} kill/giờ</strong></template>
+      <template v-else>{{ hasCompleteRecord ? 'Nhập đủ hai mốc liên tiếp để tính Kill / Giờ.' : 'Nhập thời gian và tổng số quái của Trưởng làng để ghi mốc đầu tiên.' }}</template>
     </p>
 
-    <fieldset v-for="(record, index) in killsRecords" :key="index" class="kills-record">
+    <fieldset v-for="(record, index) in killsRecords" :id="'kills-record-' + index" :key="index" class="kills-record" tabindex="-1">
       <legend>Mốc {{ index + 1 }}</legend>
       <div class="kills-record-grid">
         <div class="kills-time">
@@ -65,6 +66,7 @@ import { VI_TEXT } from '../i18n/translations';
 import {
   emptyKillRecord,
   createInitialKillRecords,
+  hasKillRecordInput,
   isCompleteKillRecord,
   recalculateKPHs,
 } from '../utils/killsCalculator';
@@ -90,13 +92,11 @@ export default {
     hasCompleteRecord() {
       return this.killsRecords.some(isCompleteKillRecord);
     },
-    hasRate() {
-      return this.killsRecords.some(record => record.kph !== null);
+    latestRate() {
+      return this.killsRecords.reduceRight((rate, record) => rate ?? record.kph, null);
     },
     hasRecordData() {
-      return this.killsRecords.some(record =>
-        ['month', 'day', 'hour', 'minute', 'kills'].some(key => record[key] != null && record[key] !== '')
-      );
+      return this.killsRecords.some(hasKillRecordInput);
     },
   },
   mounted() {
@@ -119,6 +119,7 @@ export default {
   methods: {
     addKillsRecord() {
       this.killsRecords.push(emptyKillRecord());
+      this.revealRecord(this.killsRecords.length - 1);
     },
     fillCurrentTime() {
       let targetRecord = this.killsRecords.find(record =>
@@ -127,12 +128,21 @@ export default {
       if (!targetRecord) {
         this.addKillsRecord();
         targetRecord = this.killsRecords[this.killsRecords.length - 1];
+      } else {
+        this.revealRecord(this.killsRecords.indexOf(targetRecord));
       }
       const now = new Date();
       targetRecord.month = now.getMonth() + 1;
       targetRecord.day = now.getDate();
       targetRecord.hour = now.getHours();
       targetRecord.minute = now.getMinutes();
+    },
+    revealRecord(index) {
+      this.$nextTick(() => {
+        const record = this.$el.querySelector('#kills-record-' + index);
+        record?.focus({ preventScroll: true });
+        record?.scrollIntoView({ block: 'nearest' });
+      });
     },
     async openResetDialog(keepLast) {
       this.keepLast = keepLast;
@@ -152,7 +162,7 @@ export default {
       this.killsRecords = createInitialKillRecords();
     },
     resetExcludingLastKillsRecord() {
-      const lastRecord = this.killsRecords.findLast(isCompleteKillRecord);
+      const lastRecord = this.killsRecords.slice().reverse().find(isCompleteKillRecord);
       if (!lastRecord) return;
       const records = createInitialKillRecords();
       records[0] = { ...lastRecord, kph: null };
@@ -165,22 +175,22 @@ export default {
         // Ignore storage errors
       }
     },
-    loadKillsRecords() {
+    loadKillsRecords(storage) {
+      const initial = createInitialKillRecords();
+      let records = initial;
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) {
-            this.killsRecords = parsed;
-          }
-        }
+        const parsed = JSON.parse((storage ?? window.localStorage).getItem(STORAGE_KEY));
+        if (Array.isArray(parsed)) records = parsed;
       } catch {
-        this.killsRecords = createInitialKillRecords();
+        // Fall back to the two empty records.
       }
-      while (this.killsRecords.length < 4) {
-        this.killsRecords.push(emptyKillRecord());
-      }
-      this.killsRecords = recalculateKPHs(this.killsRecords);
+      const usedLength = records.reduce((length, record, index) => (
+        hasKillRecordInput(record) ? index + 1 : length
+      ), 0);
+      const length = Math.max(initial.length, usedLength);
+      this.killsRecords = recalculateKPHs(
+        Array.from({ length }, (_, index) => ({ ...emptyKillRecord(), ...records[index] }))
+      );
     },
   },
 };
@@ -208,6 +218,11 @@ export default {
   font-size: 0.875rem;
 }
 
+.kills-status strong {
+  color: var(--eht-emerald-ink);
+  font-variant-numeric: tabular-nums;
+}
+
 .kills-record {
   min-inline-size: 0;
   margin: 12px 0 0;
@@ -215,6 +230,11 @@ export default {
   border: 1px solid var(--eht-border);
   border-radius: 10px;
   background: var(--eht-surface-2);
+}
+
+.kills-record:focus {
+  border-color: var(--eht-gold);
+  outline: none;
 }
 
 .kills-record legend {

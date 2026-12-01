@@ -1,0 +1,75 @@
+.stacked-label {
+  display: none;
+}
+
+.matrix-region {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.matrix-region:focus-visible {
+  outline: 2px solid var(--eht-gold);
+  outline-offset: 2px;
+}
+
+.matrix-hint {
+  display: none;
+  margin: 8px 0;
+  color: var(--eht-ink-muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .stacked-reference[role="table"] {
+    display: block;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .stacked-reference thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stacked-reference tbody {
+    display: block;
+    border-top: 1px solid var(--eht-border);
+  }
+
+  .stacked-reference tbody tr {
+    display: grid;
+    grid-template-columns: var(--stacked-columns, repeat(2, minmax(0, 1fr)));
+    align-items: baseline;
+    gap: 6px 14px;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--eht-border);
+  }
+
+  .stacked-reference tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .stacked-reference tbody th,
+  .stacked-reference .stacked-full {
+    grid-column: 1 / -1;
+  }
+
+  .stacked-reference tbody th {
+    font-size: 15px;
+  }
+
+  .stacked-reference .stacked-label {
+    display: block;
+    font-size: 13px;
+    color: var(--eht-ink-muted);
+  }
+}

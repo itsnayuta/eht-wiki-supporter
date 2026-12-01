@@ -4,23 +4,34 @@
       <h1>Di Tích &amp; Xu</h1>
       <p>So sánh thời gian tối đa Di Tích khi mở rương ngẫu nhiên hoặc tự chọn.</p>
       <div class="results" aria-live="polite">
-        <p class="weekly-headline">Trung bình mỗi tuần bạn kiếm được <strong>{{ fmt(weekly) }} xu</strong></p>
-        <p>Quy đổi toàn bộ số xu này được khoảng <strong>{{ fmt(weekly / 10) }} Di Tích ngẫu nhiên</strong> hoặc <strong>{{ fmt(weekly / 50) }} Di Tích tự chọn</strong> (chỉ chọn một trong hai cách mở).</p>
-        <p>Tổng số mảnh còn thiếu để nâng tối đa 30 Di Tích: <strong>{{ missing.toLocaleString('vi-VN') }} mảnh</strong> / 8.130 mảnh</p>
+        <dl class="relic-overview">
+          <div>
+            <dt>Xu mỗi tuần</dt>
+            <dd>{{ fmt(weekly) }} <small>xu</small></dd>
+          </div>
+          <div>
+            <dt>Mảnh còn thiếu</dt>
+            <dd>{{ missing.toLocaleString('vi-VN') }} <small>/ 8.130</small></dd>
+          </div>
+        </dl>
         <div class="result-grid">
           <div class="result-card">
-            <h4>Nếu mở Rương Ngẫu Nhiên</h4>
+            <h2>Rương ngẫu nhiên</h2>
             <strong>{{ days(random.mean) }}</strong>
-            <p>Khoảng 80% mô phỏng: {{ days(random.low) }} đến {{ days(random.high) }}</p>
-            <p>Xu dự kiến cần dùng: {{ fmt(random.mean) }} xu</p>
+            <p>{{ fmt(weekly / 10) }} Di Tích / tuần</p>
           </div>
           <div class="result-card">
-            <h4>Nếu mở Rương Tự Chọn</h4>
+            <h2>Rương tự chọn</h2>
             <strong>{{ days(missing * 50) }}</strong>
-            <p>Chỉ chọn đúng những Di Tích còn thiếu</p>
-            <p>Xu cần dùng: {{ fmt(missing * 50) }} xu</p>
+            <p>{{ fmt(weekly / 50) }} Di Tích / tuần</p>
           </div>
         </div>
+        <details class="estimate-details">
+          <summary>Chi tiết ước tính</summary>
+          <p>Rương ngẫu nhiên cần khoảng <strong>{{ fmt(random.mean) }} xu</strong>. Khoảng 80% mô phỏng nằm trong khoảng {{ days(random.low) }} đến {{ days(random.high) }}.</p>
+          <p>Rương tự chọn cần <strong>{{ fmt(missing * 50) }} xu</strong> để lấy đúng những Di Tích còn thiếu.</p>
+          <p>Mỗi phương án dùng toàn bộ xu trong tuần.</p>
+        </details>
       </div>
 
       <h2>Tùy chỉnh thu nhập và Di Tích hiện có</h2>
@@ -512,16 +523,35 @@ h4 {
 }
 
 .results {
-  background: var(--eht-surface-2);
-  border: 1px solid var(--eht-border-strong);
-  padding: 18px;
-  border-radius: 10px;
-  margin-top: 16px;
+  margin: 16px 0 24px;
 }
 
-.weekly-headline {
-  font-size: 16px;
-  margin-top: 0;
+.relic-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 13px;
+  margin: 0 0 10px;
+  background: var(--eht-surface-2);
+  border: 1px solid var(--eht-border);
+  border-radius: 8px;
+}
+
+.relic-overview dt {
+  color: var(--eht-ink-muted);
+  font-size: 0.875rem;
+}
+
+.relic-overview dd {
+  margin: 3px 0 0;
+  font-size: clamp(1.125rem, 3.1vw, 1.65rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.relic-overview small {
+  font-size: 0.7em;
+  color: var(--eht-ink-muted);
 }
 
 .result-card {
@@ -531,13 +561,29 @@ h4 {
   padding: 14px;
 }
 
-.result-card h4 {
+.result-card h2 {
   margin: 0 0 6px;
+  font-size: 0.875rem;
+}
+
+.result-card p {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
 }
 
 .result-grid strong {
-  font-size: 22px;
+  font-size: clamp(1rem, 2.3vw, 1.375rem);
   color: var(--eht-gold-ink);
+  line-height: 1.35;
+}
+
+.estimate-details summary {
+  display: list-item;
+  padding-block: 10px;
+}
+
+.estimate-details p {
+  margin: 0 0 9px;
 }
 
 summary {
@@ -643,9 +689,12 @@ a {
 
 @media (max-width: 640px) {
   .boss-grid,
-  .result-grid,
   .income-grid {
     grid-template-columns: 1fr;
+  }
+
+  .result-card {
+    padding: 10px;
   }
 
   .relic-planner th,

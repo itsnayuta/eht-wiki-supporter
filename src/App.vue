@@ -1,6 +1,6 @@
 <template>
   <div>
-    <a class="skip-link" href="#guide-content" @click.prevent="$refs.content.focus()">Đến nội dung</a>
+    <a class="skip-link" href="#guide-content" @click.prevent="focusContent()">Đến nội dung</a>
     <header class="site-header">
       <a class="site-brand" href="#attack" @click.exact.prevent="selectTab('attack')">
         <span class="brand-mark" aria-hidden="true">EHT</span>
@@ -168,9 +168,15 @@ export default {
       if (moveFocus) {
         this.$nextTick(() => {
           window.scrollTo(0, 0);
-          this.$refs.content.focus({ preventScroll: true });
+          this.focusContent({ preventScroll: true });
         });
       }
+    },
+    focusContent(options) {
+      const content = this.$refs.content;
+      const title = Array.from(content.querySelectorAll('h1')).find(heading => heading.getClientRects().length);
+      if (title) title.tabIndex = -1;
+      (title || content).focus(options);
     },
     toggleTheme() {
       this.theme = this.theme === 'dark' ? 'light' : 'dark';

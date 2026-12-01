@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import KillsCalculator from '../src/components/KillsCalculator.vue';
 import { computeRequiredEquipSpeed, computeFinalSpeed, JOB_DEFAULTS } from '../src/utils/attackSpeed';
 import { sumMoveSpeed, requiredMoveSpeed, currentMoveAmp, moveSpeedDeficit } from '../src/utils/moveSpeed';
-import { emptyKillRecord, recalculateKPHs } from '../src/utils/killsCalculator';
+import { createInitialKillRecords, emptyKillRecord, recalculateKPHs } from '../src/utils/killsCalculator';
 import { weeklyIncome, estimateRandom, daysNeeded, MAX_COPIES } from '../src/utils/relicCalculator';
 import { normalizeState, DEFAULT_SETTINGS } from '../src/utils/relicStorage';
 import { encodeFormationSide, decodeFormationSide } from '../src/utils/formationCodec';
@@ -67,6 +67,20 @@ describe('Move Speed Calculator', () => {
 });
 
 describe('Kills per Hour Calculator', () => {
+  it('starts with the two records needed for a rate', () => {
+    expect(createInitialKillRecords()).toEqual([emptyKillRecord(), emptyKillRecord()]);
+  });
+
+  it('restores a partially filled older record while trimming unused trailing rows', () => {
+    const partial = { ...emptyKillRecord(), kills: 0 };
+    const saved = [emptyKillRecord(), emptyKillRecord(), partial, emptyKillRecord()];
+    const calculator = { ...KillsCalculator.methods };
+
+    calculator.loadKillsRecords({ getItem: () => JSON.stringify(saved) });
+
+    expect(calculator.killsRecords).toEqual(saved.slice(0, 3));
+  });
+
   it('calculates kills per hour between consecutive valid records', () => {
     const rows = recalculateKPHs([
       { month: 12, day: 1, hour: 10, minute: 0, kills: 1000, kph: null },
@@ -91,8 +105,6 @@ describe('Kills per Hour Calculator', () => {
 
     expect(calculator.killsRecords).toEqual([
       { month: 12, day: 1, hour: 12, minute: 0, kills: 4000, kph: null },
-      emptyKillRecord(),
-      emptyKillRecord(),
       emptyKillRecord(),
     ]);
   });

@@ -3,7 +3,11 @@ export function emptyKillRecord() {
 }
 
 export function createInitialKillRecords() {
-  return [emptyKillRecord(), emptyKillRecord(), emptyKillRecord(), emptyKillRecord()];
+  return [emptyKillRecord(), emptyKillRecord()];
+}
+
+export function hasKillRecordInput(record) {
+  return ['month', 'day', 'hour', 'minute', 'kills'].some(key => record?.[key] != null && record[key] !== '');
 }
 
 export function isCompleteKillRecord(record) {
