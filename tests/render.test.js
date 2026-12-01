@@ -21,7 +21,6 @@ import ChallengersLeague from '../src/components/ChallengersLeague.vue';
 function stripTags(html) {
   return html
     .replace(/<[^>]+>/g, ' ')
-    .replace(/Andante An가자미|Bell 꼬벨/g, 'Contributor')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -45,6 +44,8 @@ describe('Vue Component Rendering Verification', () => {
     expect(visibleText).toContain('Tác giả: Đạo nhân - Uyển Nhi Tương Tư');
     expect(html).toMatch(/href="https:\/\/discord\.gg\/KKRZhUFUbC"[^>]*>Chiến Thần Hội<\/a>/);
     expect(html).toMatch(/href="https:\/\/www\.youtube\.com\/@its-suns"[^>]*>Suns so bad<\/a>/);
+    expect(visibleText).not.toContain('Tác giả gốc: Andante An가자미');
+    expect(visibleText).not.toContain('Chỉnh sửa: Bell 꼬벨');
     expect(visibleText).not.toContain('Thuật ngữ Việt hóa đối chiếu');
     expect(visibleText).not.toMatch(/[가-힣]/);
   });

@@ -51,7 +51,6 @@ export const VI_TEXT = {
     noteHeading: 'Lưu ý quan trọng',
     guideHeading: 'Hướng dẫn sử dụng',
     creditCreator: 'Tác giả gốc',
-    creditEditor: 'Chỉnh sửa',
   },
   attack: {
     title: 'Máy Tính Tốc Độ Đánh (ATK SPD)',

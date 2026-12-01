@@ -46,9 +46,7 @@
           <div>Tác giả: Đạo nhân - Uyển Nhi Tương Tư</div>
           <div>Cộng đồng Discord: <a href="https://discord.gg/KKRZhUFUbC" target="_blank" rel="noopener noreferrer">Chiến Thần Hội</a></div>
           <div>Youtube: <a href="https://www.youtube.com/@its-suns" target="_blank" rel="noopener noreferrer">Suns so bad</a></div>
-          <div v-for="(credit, i) in currentCredits" :key="i">
-            {{ credit.role === 'creator' ? t.common.creditCreator : t.common.creditEditor }}: {{ credit.name }}
-          </div>
+          <div v-if="activeTab === 'move' || activeTab === 'kills'">{{ t.common.creditCreator }}: Bell 꼬벨</div>
         </div>
       </main>
     </div>
@@ -101,14 +99,6 @@ export default {
       activeTab: 'attack',
       theme: 'dark',
       t: VI_TEXT,
-      tabCredits: {
-        attack: [
-          { role: 'creator', name: 'Andante An가자미' },
-          { role: 'editor', name: 'Bell 꼬벨' },
-        ],
-        move: [{ role: 'creator', name: 'Bell 꼬벨' }],
-        kills: [{ role: 'creator', name: 'Bell 꼬벨' }],
-      },
     };
   },
   created() {
@@ -128,11 +118,6 @@ export default {
   },
   beforeUnmount() {
     window.removeEventListener('hashchange', this.readLocation);
-  },
-  computed: {
-    currentCredits() {
-      return this.tabCredits[this.activeTab] || [];
-    },
   },
   methods: {
     readLocation(event) {
