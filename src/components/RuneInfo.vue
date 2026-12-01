@@ -1,9 +1,10 @@
 <template>
   <div class="rune-container">
+    <h1>Đá Bổ Trợ &amp; Tầng Rơi</h1>
     <div class="rune-floor-finder">
       <label class="rune-finder-label" for="rune-floor-input">Tầng hiện tại</label>
       <input id="rune-floor-input" type="number" min="1" max="300" v-model.number="currentFloor" placeholder="VD: 235" />
-      <div class="rune-floor-result" v-if="currentFloorStages">
+      <div class="rune-floor-result" v-if="currentFloorStages" role="status">
         <span v-for="s in currentFloorStages" :key="s.name" class="floor-chip" :class="{ empty: s.isEmpty }" :style="s.style">
           {{ s.name }} · {{ s.text }}
         </span>

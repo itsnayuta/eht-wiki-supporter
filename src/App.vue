@@ -1,7 +1,8 @@
 <template>
   <div>
+    <a class="skip-link" href="#guide-content" @click.prevent="$refs.content.focus()">Đến nội dung</a>
     <header class="site-header">
-      <a class="site-brand" href="#attack" aria-label="Trang chủ Cẩm Nang Thị Trưởng" @click.prevent="activeTab = 'attack'">
+      <a class="site-brand" href="#attack" @click.exact.prevent="selectTab('attack')">
         <span class="brand-mark" aria-hidden="true">EHT</span>
         <span>
           <small>EVIL HUNTER TYCOON VN</small>
@@ -22,9 +23,9 @@
     </header>
 
     <div class="guide-layout">
-      <SiteNavigation :active-tab="activeTab" @select="activeTab = $event" />
+      <SiteNavigation :active-tab="activeTab" @select="selectTab" />
 
-      <main class="guide-content" id="guide-content">
+      <main id="guide-content" ref="content" class="guide-content" tabindex="-1">
         <AttackSpeedCalculator v-show="activeTab === 'attack'" />
         <MoveSpeedCalculator v-show="activeTab === 'move'" />
         <KillsCalculator v-show="activeTab === 'kills'" />
@@ -53,7 +54,7 @@
 </template>
 
 <script>
-import { VI_TEXT } from './i18n/translations';
+import { NAV_GROUPS, VI_TEXT } from './i18n/translations';
 import SiteNavigation from './components/SiteNavigation.vue';
 import AttackSpeedCalculator from './components/AttackSpeedCalculator.vue';
 import MoveSpeedCalculator from './components/MoveSpeedCalculator.vue';
@@ -71,6 +72,8 @@ import FormationEditor from './components/FormationEditor.vue';
 import ChallengersLeague from './components/ChallengersLeague.vue';
 
 const THEME_STORAGE_KEY = 'eht.theme';
+const SECTION_IDS = new Set(NAV_GROUPS.flatMap(group => group.items));
+const WEAPON_ANCHORS = new Set(['weapon-common', 'weapon-normal', 'weapon-hero']);
 
 export default {
   name: 'App',
@@ -129,12 +132,46 @@ export default {
     }
     this.applyTheme();
   },
+  mounted() {
+    this.readLocation();
+    window.addEventListener('hashchange', this.readLocation);
+  },
+  beforeUnmount() {
+    window.removeEventListener('hashchange', this.readLocation);
+  },
   computed: {
     currentCredits() {
       return this.tabCredits[this.activeTab] || [];
     },
   },
   methods: {
+    readLocation(event) {
+      const id = window.location.hash.slice(1);
+      if (id === 'guide-content') return;
+
+      if (WEAPON_ANCHORS.has(id)) {
+        this.setTab('worldBossWeapons');
+        this.$nextTick(() => document.getElementById(id)?.scrollIntoView());
+        return;
+      }
+
+      this.setTab(SECTION_IDS.has(id) ? id : 'attack', Boolean(event));
+    },
+    selectTab(tab) {
+      const hash = '#' + tab;
+      if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+      this.setTab(tab, true);
+    },
+    setTab(tab, moveFocus = false) {
+      this.activeTab = tab;
+      document.title = this.t.navItems[tab] + ' | ' + this.t.brandTitle + ' · Evil Hunter Tycoon VN';
+      if (moveFocus) {
+        this.$nextTick(() => {
+          window.scrollTo(0, 0);
+          this.$refs.content.focus({ preventScroll: true });
+        });
+      }
+    },
     toggleTheme() {
       this.theme = this.theme === 'dark' ? 'light' : 'dark';
       this.applyTheme();

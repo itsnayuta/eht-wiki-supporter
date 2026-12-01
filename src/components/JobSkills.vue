@@ -1,10 +1,18 @@
 <template>
   <section class="job-guide">
-    <h3>Hệ Phái Nghề &amp; Kỹ Năng</h3>
+    <h1>Hệ Phái Nghề &amp; Kỹ Năng</h1>
     <p>Lộ trình chuyển chức theo thứ tự Hệ Cơ Bản -> Bậc 2 -> Bậc 3 -> Bậc 4. <strong>Mỗi bậc 2, 3 và 4 đều có thể chọn nhánh độc lập trong cùng hệ phái.</strong></p>
     <p class="note">Ví dụ: Từ Bậc 3 Dark Lord hệ Phù Thủy (Sorcerer) vẫn có thể rẽ sang Bậc 4 Mana Lord.</p>
 
-    <section v-for="job in jobs" :key="job.name" class="job-family">
+    <label class="job-filter">
+      Hệ phái
+      <select v-model="selectedJob">
+        <option value="">Tất cả hệ phái</option>
+        <option v-for="job in jobs" :key="job.name" :value="job.name">{{ job.name }}</option>
+      </select>
+    </label>
+
+    <section v-for="job in visibleJobs" :key="job.name" class="job-family">
       <h4>{{ job.name }}</h4>
       <p><b>Kỹ năng Bậc 1:</b> {{ job.base }}</p>
       <div class="job-stages">
@@ -65,11 +73,23 @@ import { jobs, speeds, abbreviations } from '../data/jobSkillData';
 
 export default {
   name: 'JobSkills',
-  data: () => ({ jobs, speeds, abbreviations }),
+  data: () => ({ jobs, speeds, abbreviations, selectedJob: '' }),
+  computed: {
+    visibleJobs() {
+      return this.selectedJob ? this.jobs.filter(job => job.name === this.selectedJob) : this.jobs;
+    },
+  },
 };
 </script>
 
 <style scoped>
+.job-filter {
+  display: grid;
+  gap: 5px;
+  max-width: 18rem;
+  font-weight: 600;
+}
+
 .job-guide {
   max-width: 1100px;
   padding: 0 8px;

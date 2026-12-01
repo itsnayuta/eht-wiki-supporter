@@ -1,5 +1,6 @@
 <template>
   <div class="unique-container">
+    <h1>Trang Bị Độc Nhất</h1>
     <div class="unique-tabs" role="tablist" aria-label="Chế độ trang bị Unique">
       <button
         v-for="m in uniqueModes"

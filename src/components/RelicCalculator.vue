@@ -1,31 +1,29 @@
 <template>
   <div class="relic-container">
     <section class="relic-planner">
-      <h3>Nguồn Nhận Xu Di Tích</h3>
-      <p>Chỉ số từ Di Tích (Thánh Vật) đã sưu tầm được áp dụng cho toàn bộ Thợ Săn trong Thị Trấn và mọi chế độ chơi.</p>
-      <div class="planner-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Nguồn nhận</th>
-              <th>Điều kiện nhận</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in tokenSources" :key="row[0]">
-              <th>{{ row[0] }}</th>
-              <td>{{ row[1] }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <h1>Di Tích &amp; Xu</h1>
+      <p>So sánh thời gian tối đa Di Tích khi mở rương ngẫu nhiên hoặc tự chọn.</p>
+      <div class="results" aria-live="polite">
+        <p class="weekly-headline">Trung bình mỗi tuần bạn kiếm được <strong>{{ fmt(weekly) }} xu</strong></p>
+        <p>Quy đổi toàn bộ số xu này được khoảng <strong>{{ fmt(weekly / 10) }} Di Tích ngẫu nhiên</strong> hoặc <strong>{{ fmt(weekly / 50) }} Di Tích tự chọn</strong> (chỉ chọn một trong hai cách mở).</p>
+        <p>Tổng số mảnh còn thiếu để nâng tối đa 30 Di Tích: <strong>{{ missing.toLocaleString('vi-VN') }} mảnh</strong> / 8.130 mảnh</p>
+        <div class="result-grid">
+          <div class="result-card">
+            <h4>Nếu mở Rương Ngẫu Nhiên</h4>
+            <strong>{{ days(random.mean) }}</strong>
+            <p>Khoảng 80% mô phỏng: {{ days(random.low) }} đến {{ days(random.high) }}</p>
+            <p>Xu dự kiến cần dùng: {{ fmt(random.mean) }} xu</p>
+          </div>
+          <div class="result-card">
+            <h4>Nếu mở Rương Tự Chọn</h4>
+            <strong>{{ days(missing * 50) }}</strong>
+            <p>Chỉ chọn đúng những Di Tích còn thiếu</p>
+            <p>Xu cần dùng: {{ fmt(missing * 50) }} xu</p>
+          </div>
+        </div>
       </div>
-      <p>
-        <a href="https://cafe.naver.com/evilhuntertycoon/51391" target="_blank" rel="noopener noreferrer">
-          Nguồn gốc: Hướng dẫn chính thức v1.376
-        </a>
-      </p>
 
-      <h3>Tính Xu Di Tích Mỗi Tuần &amp; Thời Gian Tối Đa Cấp</h3>
+      <h2>Tùy chỉnh thu nhập và Di Tích hiện có</h2>
       <p>
         Ước tính lượng Xu Di Tích kiếm được trong 7 ngày tới dựa trên tần suất tham gia của bạn. Săn Boss Dã Ngoại và Thám Hiểm không rơi xu mỗi lượt nên hệ thống tính theo giá trị trung bình.
       </p>
@@ -143,26 +141,6 @@
         <input id="relic-wallet-input" type="number" min="0" max="100000" v-model.number="wallet" aria-label="Xu Di Tích hiện có" />
       </label>
 
-      <div class="results" aria-live="polite">
-        <p class="weekly-headline">Trung bình mỗi tuần bạn kiếm được <strong>{{ fmt(weekly) }} xu</strong></p>
-        <p>Quy đổi toàn bộ số xu này được khoảng <strong>{{ fmt(weekly / 10) }} Di Tích ngẫu nhiên</strong> hoặc <strong>{{ fmt(weekly / 50) }} Di Tích tự chọn</strong> (chỉ chọn một trong hai cách mở).</p>
-        <p>Tổng số mảnh còn thiếu để nâng tối đa 30 Di Tích: <strong>{{ missing.toLocaleString('vi-VN') }} mảnh</strong> / 8.130 mảnh</p>
-        <div class="result-grid">
-          <div class="result-card">
-            <h4>Nếu mở Rương Ngẫu Nhiên</h4>
-            <strong>{{ days(random.mean) }}</strong>
-            <p>Khoảng 80% mô phỏng: {{ days(random.low) }} đến {{ days(random.high) }}</p>
-            <p>Xu dự kiến cần dùng: {{ fmt(random.mean) }} xu</p>
-          </div>
-          <div class="result-card">
-            <h4>Nếu mở Rương Tự Chọn</h4>
-            <strong>{{ days(missing * 50) }}</strong>
-            <p>Chỉ chọn đúng những Di Tích còn thiếu</p>
-            <p>Xu cần dùng: {{ fmt(missing * 50) }} xu</p>
-          </div>
-        </div>
-      </div>
-
       <p class="note">
         Đơn giá: Gói 5 Rương Ngẫu Nhiên = 50 xu / Gói 25 Rương = 250 xu; Rương Tự Chọn = 50 xu/cái (tính 1 Di Tích mỗi rương). Số Di Tích mỗi tuần tính theo giá trị quy đổi trung bình từ tổng xu.
       </p>
@@ -170,6 +148,32 @@
         Ước tính Rương Ngẫu Nhiên dựa trên tỷ lệ rơi 1/30 cho mỗi Di Tích, chạy 256 lần mô phỏng và đổi ngay mỗi Di Tích dư lấy 5 xu. Thời gian thực tế có thể chênh lệch theo lịch thưởng và vận may.
       </p>
     </section>
+
+    <details class="owned-details relic-sources">
+      <summary>Nguồn Nhận Xu Di Tích</summary>
+      <p>Chỉ số từ Di Tích (Thánh Vật) đã sưu tầm được áp dụng cho toàn bộ Thợ Săn trong Thị Trấn và mọi chế độ chơi.</p>
+      <div class="planner-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Nguồn nhận</th>
+              <th>Điều kiện nhận</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in tokenSources" :key="row[0]">
+              <th>{{ row[0] }}</th>
+              <td>{{ row[1] }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <a href="https://cafe.naver.com/evilhuntertycoon/51391" target="_blank" rel="noopener noreferrer">
+          Nguồn gốc: Hướng dẫn chính thức v1.376
+        </a>
+      </p>
+    </details>
 
     <h3>Hiệu Ứng Buff Toàn Bộ 30 Di Tích</h3>
     <p class="rune-note">Mỗi Di Tích đều có tỷ lệ rơi 1/30. Các mốc chỉ số hiển thị lần lượt từ Lv.1 đến Lv.10.</p>

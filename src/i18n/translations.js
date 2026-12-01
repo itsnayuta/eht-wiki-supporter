@@ -25,7 +25,7 @@ export const VI_TEXT = {
     attack: 'Tính Tốc Đánh',
     move: 'Tính Tốc Chạy',
     kills: 'Tính Kill / Giờ',
-    relic: 'Cổ Vật & Token',
+    relic: 'Di Tích & Xu',
     worldBossWeapons: 'Vũ Khí Boss Thế Giới',
     tempering: 'Rèn Lửa Địa Ngục',
     equipGrade: 'Bảng Hạng Chỉ Số',

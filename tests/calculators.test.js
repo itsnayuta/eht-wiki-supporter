@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import KillsCalculator from '../src/components/KillsCalculator.vue';
 import { computeRequiredEquipSpeed, computeFinalSpeed, JOB_DEFAULTS } from '../src/utils/attackSpeed';
 import { sumMoveSpeed, requiredMoveSpeed, currentMoveAmp, moveSpeedDeficit } from '../src/utils/moveSpeed';
-import { recalculateKPHs } from '../src/utils/killsCalculator';
+import { emptyKillRecord, recalculateKPHs } from '../src/utils/killsCalculator';
 import { weeklyIncome, estimateRandom, daysNeeded, MAX_COPIES } from '../src/utils/relicCalculator';
 import { normalizeState, DEFAULT_SETTINGS } from '../src/utils/relicStorage';
 import { encodeFormationSide, decodeFormationSide } from '../src/utils/formationCodec';
@@ -73,6 +74,38 @@ describe('Kills per Hour Calculator', () => {
     ]);
     expect(rows[0].kph).toBeNull();
     expect(rows[1].kph).toBe(2000);
+  });
+
+  it('keeps the last complete record when blank rows follow it', () => {
+    const calculator = {
+      ...KillsCalculator.methods,
+      killsRecords: [
+        { month: 12, day: 1, hour: 10, minute: 0, kills: 1000, kph: null },
+        { month: 12, day: 1, hour: 12, minute: 0, kills: 4000, kph: 1500 },
+        emptyKillRecord(),
+        emptyKillRecord(),
+      ],
+    };
+
+    calculator.resetExcludingLastKillsRecord();
+
+    expect(calculator.killsRecords).toEqual([
+      { month: 12, day: 1, hour: 12, minute: 0, kills: 4000, kph: null },
+      emptyKillRecord(),
+      emptyKillRecord(),
+      emptyKillRecord(),
+    ]);
+  });
+
+  it('preserves partial records when none are complete', () => {
+    const records = [{ ...emptyKillRecord(), month: 12, day: 1, kills: 4000 }];
+    const calculator = { ...KillsCalculator.methods, killsRecords: records };
+
+    calculator.resetExcludingLastKillsRecord();
+
+    expect(calculator.killsRecords).toEqual([
+      { month: 12, day: 1, hour: null, minute: null, kills: 4000, kph: null },
+    ]);
   });
 });
 

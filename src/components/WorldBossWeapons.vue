@@ -1,6 +1,6 @@
 <template>
   <section class="worldboss-guide">
-    <h3>Vũ Khí Boss Thế Giới</h3>
+    <h1>Vũ Khí Boss Thế Giới</h1>
     <p>So sánh chỉ số dòng chung và hiệu ứng kích hoạt giữa Boss Thế Giới Thường (Venom / Darkness) và Boss Thế Giới Anh Hùng (Glacial / Blaze).</p>
     <p class="note">
       Tham chiếu dữ liệu ver25.12.26 ·
@@ -12,7 +12,7 @@
       <a href="#weapon-hero">Boss Anh Hùng</a>
     </nav>
 
-    <h4 id="weapon-common">Dòng Chỉ Số Chung</h4>
+    <h2 id="weapon-common">Dòng Chỉ Số Chung</h2>
     <div class="table-scroll">
       <table>
         <caption>Chi tiết kỹ năng kích hoạt riêng từng vũ khí xem ở bảng bên dưới.</caption>
@@ -33,7 +33,7 @@
       </table>
     </div>
 
-    <h4 id="weapon-normal">Boss Thế Giới Thường: Venom / Darkness</h4>
+    <h2 id="weapon-normal">Boss Thế Giới Thường: Venom / Darkness</h2>
     <p>Venom rơi từ Mãng Xà Độc (Poison Hydra), Darkness rơi từ Chúa Tể Hắc Ám (Lich Lord). Tỷ lệ kích hoạt và hiệu ứng kỹ năng giữ nguyên trước và sau khi Đột Phá Giới Hạn.</p>
     <div class="table-scroll desktop-weapons">
       <table class="weapon-table">
@@ -66,7 +66,7 @@
       </article>
     </div>
 
-    <h4 id="weapon-hero">Boss Thế Giới Anh Hùng: Glacial / Blaze</h4>
+    <h2 id="weapon-hero">Boss Thế Giới Anh Hùng: Glacial / Blaze</h2>
     <p>Số liệu dựa trên vũ khí đã Siêu Việt. Khi đánh quái có tỷ lệ kích hoạt bên dưới, mỗi buff duy trì trong <strong>10 giây</strong>.</p>
     <div class="hero-grid">
       <article v-for="weapon in heroWeapons" :key="weapon.name">

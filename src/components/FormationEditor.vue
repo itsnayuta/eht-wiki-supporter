@@ -1,6 +1,6 @@
 <template>
   <div class="formation-container">
-    <h3>{{ t.formation.title }}</h3>
+    <h1>{{ t.formation.title }}</h1>
     <div class="formation-form">
       <input
         v-model.trim="newUnit.name"
@@ -32,81 +32,115 @@
     </div>
     <p v-if="formationMessage" class="formation-message" role="status">{{ formationMessage }}</p>
 
-    <div v-for="side in boardOrder" :key="side" class="formation-side">
-      <div class="formation-side-head">
-        <span class="formation-side-name" :class="side">
-          {{ side === 'mine' ? t.formation.mineBoard : t.formation.enemyBoard }}
-        </span>
-        <span class="formation-count">{{ unitCount(side) }} / {{ maxUnits }}</span>
-        <button class="formation-share" @click="exportSide(side)">{{ t.formation.exportBtn }}</button>
-        <button class="formation-share" @click="openLoad(side)">{{ t.formation.loadBtn }}</button>
-        <button class="formation-clear" @click="clearSide(side)">{{ t.formation.clearBtn }}</button>
-      </div>
-
-      <div v-if="shareBox.side === side" class="formation-share-box">
-        <textarea
-          v-model="shareBox.text"
-          class="formation-share-text"
-          rows="2"
-          :aria-label="shareBox.mode === 'export' ? 'Mã đội hình đã xuất' : 'Ô dán mã đội hình'"
-          :placeholder="shareBox.mode === 'export' ? '' : t.formation.pastePlaceholder"
-          @focus="$event.target.select()"
-        ></textarea>
-        <div class="formation-share-actions">
-          <button v-if="shareBox.mode === 'export'" @click="copyShare">{{ t.formation.copyBtn }}</button>
-          <button v-else @click="loadSide(side)">{{ t.formation.applyBtn }}</button>
-          <button @click="shareBox.side = null">{{ t.formation.closeBtn }}</button>
+    <div class="formation-boards">
+      <div v-for="side in boardOrder" :key="side" class="formation-side">
+        <div class="formation-side-head">
+          <span :id="'formation-heading-' + side" class="formation-side-name" :class="side" tabindex="-1">
+            {{ side === 'mine' ? t.formation.mineBoard : t.formation.enemyBoard }}
+          </span>
+          <span class="formation-count">{{ unitCount(side) }} / {{ maxUnits }}</span>
+          <button class="formation-share" @click="exportSide(side)">{{ t.formation.exportBtn }}</button>
+          <button class="formation-share" @click="openLoad(side)">{{ t.formation.loadBtn }}</button>
+          <button class="formation-clear" :disabled="!unitCount(side)" @click="clearSide(side)">{{ t.formation.clearBtn }}</button>
         </div>
-        <p v-if="shareBox.message" class="formation-share-msg" role="status">{{ shareBox.message }}</p>
-      </div>
 
-      <div class="formation-presets">
-        <div class="formation-preset-title">{{ t.formation.presetTitle }}</div>
-        <div
-          v-for="(preset, i) in formationPresets[side]"
-          :key="i"
-          class="formation-preset-row"
-          :class="{ filled: !!preset.code }"
-        >
-          <input
-            v-model="preset.name"
-            class="formation-preset-name"
-            maxlength="16"
-            :aria-label="'Tên preset ' + (i + 1)"
-            :placeholder="t.formation.presetPlaceholder + (i + 1)"
-            @change="savePresets"
-          />
-          <button class="formation-preset-save" @click="savePreset(side, i)">{{ t.formation.saveBtn }}</button>
-          <button class="formation-preset-load" :disabled="!preset.code" @click="applyPreset(side, i)">
-            {{ t.formation.applyBtn }}
-          </button>
+        <div v-if="shareBox.side === side" class="formation-share-box">
+          <textarea
+            v-model="shareBox.text"
+            class="formation-share-text"
+            rows="2"
+            :aria-label="shareBox.mode === 'export' ? 'Mã đội hình đã xuất' : 'Ô dán mã đội hình'"
+            :placeholder="shareBox.mode === 'export' ? '' : t.formation.pastePlaceholder"
+            @focus="$event.target.select()"
+          ></textarea>
+          <div class="formation-share-actions">
+            <button v-if="shareBox.mode === 'export'" @click="copyShare">{{ t.formation.copyBtn }}</button>
+            <button v-else @click="loadSide(side)">{{ t.formation.applyBtn }}</button>
+            <button @click="shareBox.side = null">{{ t.formation.closeBtn }}</button>
+          </div>
+          <p v-if="shareBox.message" class="formation-share-msg" role="status">{{ shareBox.message }}</p>
         </div>
-        <p v-if="presetMessage.side === side" class="formation-share-msg" role="status">{{ presetMessage.text }}</p>
-      </div>
 
-      <div class="formation-board-scroll">
-        <div class="formation-board" :ref="el => setBoardRef(side, el)" :style="boardStyle">
-          <div
-            v-for="tile in tilesOf(side)"
-            :key="tile.i"
-            class="ftile"
-            :class="{ occupied: !!tile.unit }"
-            :style="tileStyle(tile)"
-          >
-            <div class="ftile-bg"></div>
-            <span v-if="!tile.unit" class="ftile-num">{{ tile.num }}</span>
+        <div class="formation-board-area">
+          <div class="formation-board" :ref="el => setBoardRef(side, el)" :style="boardStyle">
             <div
-              v-else
-              class="funit"
-              :class="{ dragging: isDragging(side, tile.i) }"
-              @pointerdown="startDrag(side, tile, $event)"
+              v-for="tile in tilesOf(side)"
+              :key="tile.i"
+              class="ftile"
+              :class="{ occupied: !!tile.unit }"
+              :style="tileStyle(tile)"
             >
-              <span class="funit-name">{{ tile.unit.name }}</span>
-              <span class="funit-job" :style="{ color: jobColor(tile.unit.job) }">{{ tile.unit.job }}</span>
-              <button class="funit-del" :aria-label="'Xóa ' + tile.unit.name" @pointerdown.stop @click.stop="removeUnit(side, tile.i)">×</button>
+              <div class="ftile-bg"></div>
+              <span v-if="!tile.unit" class="ftile-num">{{ tile.num }}</span>
+              <div
+                v-else
+                class="funit"
+                :class="{ dragging: isDragging(side, tile.i) }"
+                @pointerdown="startDrag(side, tile, $event)"
+              >
+                <span class="funit-name">{{ tile.unit.name }}</span>
+                <span class="funit-job" :style="{ color: jobColor(tile.unit.job) }">{{ tile.unit.job }}</span>
+                <button class="funit-del" :aria-label="'Xóa ' + tile.unit.name" @pointerdown.stop @click.stop="removeUnit(side, tile.i)">×</button>
+              </div>
             </div>
           </div>
         </div>
+
+        <details v-if="unitCount(side)" class="formation-move">
+          <summary>Đổi vị trí bằng số ô</summary>
+          <form class="formation-move-fields" @submit.prevent="moveSelectedUnit(side)">
+            <label>
+              Thợ săn
+              <select v-model.number="slotMove[side].from" aria-label="Thợ săn cần di chuyển" required>
+                <option value="">Chọn thợ săn</option>
+                <option v-for="tile in tilesOf(side).filter(tile => tile.unit)" :key="tile.i" :value="tile.i">
+                  {{ tile.num }} · {{ tile.unit.name }}
+                </option>
+              </select>
+            </label>
+            <label>
+              Đội đích
+              <select v-model="slotMove[side].targetSide" aria-label="Đội đích" @change="slotMove[side].to = ''">
+                <option value="mine">{{ t.formation.mine }}</option>
+                <option value="enemy">{{ t.formation.enemy }}</option>
+              </select>
+            </label>
+            <label>
+              Ô đến
+              <select v-model.number="slotMove[side].to" aria-label="Ô đến" required>
+                <option value="">Chọn ô</option>
+                <option v-for="tile in tilesOf(slotMove[side].targetSide)" :key="tile.i" :value="tile.i">
+                  {{ tile.num }}{{ tile.unit ? ' · ' + tile.unit.name : '' }}
+                </option>
+              </select>
+            </label>
+            <button type="submit">Di chuyển</button>
+          </form>
+        </details>
+
+        <details class="formation-presets">
+          <summary>{{ t.formation.presetTitle }}</summary>
+          <div
+            v-for="(preset, i) in formationPresets[side]"
+            :key="i"
+            class="formation-preset-row"
+            :class="{ filled: !!preset.code }"
+          >
+            <input
+              v-model="preset.name"
+              class="formation-preset-name"
+              maxlength="16"
+              :aria-label="'Tên preset ' + (i + 1)"
+              :placeholder="t.formation.presetPlaceholder + (i + 1)"
+              @change="savePresets"
+            />
+            <button class="formation-preset-save" @click="savePreset(side, i)">{{ t.formation.saveBtn }}</button>
+            <button class="formation-preset-load" :disabled="!preset.code" @click="applyPreset(side, i)">
+              {{ t.formation.applyBtn }}
+            </button>
+          </div>
+          <p v-if="presetMessage.side === side" class="formation-share-msg" role="status">{{ presetMessage.text }}</p>
+        </details>
       </div>
     </div>
 
@@ -157,7 +191,10 @@ export default {
       formationMessage: '',
       drag: null,
       boardRefs: {},
-      boardOrder: ['enemy', 'mine'],
+      slotMove: {
+        mine: { from: '', to: '', targetSide: 'mine' },
+        enemy: { from: '', to: '', targetSide: 'enemy' },
+      },
       shareBox: { side: null, mode: 'export', text: '', message: '' },
       formationPresets: {
         mine: Array.from({ length: 5 }, () => ({ name: '', code: '' })),
@@ -194,7 +231,10 @@ export default {
       return VI_TEXT;
     },
     boardStyle() {
-      return { width: TILE_W * 4 + 'px', height: TILE_H * 4 + 'px' };
+      return { maxWidth: TILE_W * 4 + 'px', aspectRatio: TILE_W + ' / ' + TILE_H };
+    },
+    boardOrder() {
+      return this.newUnit.side === 'mine' ? ['mine', 'enemy'] : ['enemy', 'mine'];
     },
     ghostStyle() {
       return { left: this.drag.x + 'px', top: this.drag.y + 'px', width: TILE_W - 6 + 'px' };
@@ -225,10 +265,8 @@ export default {
     },
     tileStyle(tile) {
       return {
-        left: tile.x + 'px',
-        top: tile.y + 'px',
-        width: TILE_W + 'px',
-        height: TILE_H + 'px',
+        left: tile.x / (TILE_W * 4) * 100 + '%',
+        top: tile.y / (TILE_H * 4) * 100 + '%',
       };
     },
     unitCount(side) {
@@ -272,8 +310,19 @@ export default {
       this.saveFormation();
     },
     clearSide(side) {
+      if (!this.unitCount(side) || !window.confirm('Xóa đội hình ' + this.sideLabel(side) + '?')) return;
       this.formation[side] = new Array(16).fill(null);
       this.saveFormation();
+    },
+    moveSelectedUnit(side) {
+      const { from, to, targetSide } = this.slotMove[side];
+      if (from === '' || to === '' || !this.formation[side][from]) return;
+      if (this.moveUnit(side, from, targetSide, to)) {
+        this.slotMove[side] = { from: side === targetSide ? to : '', to: '', targetSide };
+        if (!this.unitCount(side)) {
+          this.$nextTick(() => document.getElementById('formation-heading-' + side)?.focus({ preventScroll: true }));
+        }
+      }
     },
     exportSide(side) {
       this.shareBox = { side, mode: 'export', text: encodeFormationSide(this.formation[side]), message: '' };
@@ -377,7 +426,7 @@ export default {
       window.removeEventListener('pointerup', this.onDragEnd);
       window.removeEventListener('pointercancel', this.onDragEnd);
       if (!this.drag) return;
-      const target = this.hitTest(event.clientX, event.clientY);
+      const target = event.type === 'pointercancel' ? null : this.hitTest(event.clientX, event.clientY);
       if (target) this.moveUnit(this.drag.side, this.drag.index, target.side, target.index);
       this.drag = null;
     },
@@ -388,8 +437,8 @@ export default {
         const rect = el.getBoundingClientRect();
         if (clientX < rect.left || clientX > rect.right) continue;
         if (clientY < rect.top || clientY > rect.bottom) continue;
-        const px = clientX - rect.left - TILE_W * 2;
-        const py = clientY - rect.top - TILE_H / 2;
+        const px = (clientX - rect.left) / rect.width * TILE_W * 4 - TILE_W * 2;
+        const py = (clientY - rect.top) / rect.height * TILE_H * 4 - TILE_H / 2;
         const a = px / (TILE_W / 2);
         const b = py / (TILE_H / 2);
         const c = Math.round((a + b) / 2);
@@ -400,17 +449,20 @@ export default {
       return null;
     },
     moveUnit(fromSide, fromIndex, toSide, toIndex) {
-      if (fromSide === toSide && fromIndex === toIndex) return;
+      if (fromSide === toSide && fromIndex === toIndex) return false;
       const moving = this.formation[fromSide][fromIndex];
+      if (!moving) return false;
       const displaced = this.formation[toSide][toIndex];
       if (fromSide !== toSide && !displaced && this.unitCount(toSide) >= MAX_UNITS) {
         this.formationMessage = this.sideLabel(toSide) + ' chỉ xếp tối đa ' + MAX_UNITS + ' Thợ săn.';
-        return;
+        return false;
       }
       this.formationMessage = '';
       this.formation[toSide][toIndex] = moving;
       this.formation[fromSide][fromIndex] = displaced;
       this.saveFormation();
+      this.formationMessage = 'Đã chuyển ' + moving.name + ' sang ' + this.sideLabel(toSide) + '.';
+      return true;
     },
     saveFormation() {
       try {
@@ -442,6 +494,13 @@ export default {
 </script>
 
 <style scoped>
+.formation-boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
 .formation-container {
   margin-top: 8px;
 }
@@ -600,16 +659,31 @@ export default {
   font-weight: 700;
 }
 
-.formation-presets {
-  margin: 10px 0;
+.formation-presets,
+.formation-move {
+  margin: 12px 0;
 }
 
-.formation-preset-title {
+.formation-presets summary,
+.formation-move summary {
   font-size: 13px;
   font-weight: 700;
   text-align: left;
   margin-bottom: 6px;
   color: var(--eht-gold);
+}
+
+.formation-move-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.formation-move-fields label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 8rem;
 }
 
 .formation-preset-row {
@@ -655,13 +729,13 @@ export default {
   cursor: not-allowed;
 }
 
-.formation-board-scroll {
-  overflow-x: auto;
-  padding: 4px 0;
+.formation-board-area {
+  padding: 10px 0;
 }
 
 .formation-board {
   position: relative;
+  width: 100%;
   margin: 0 auto;
   background-color: #0b1712;
   border: 1px solid var(--eht-border-strong);
@@ -670,6 +744,8 @@ export default {
 
 .ftile {
   position: absolute;
+  width: 25%;
+  height: 25%;
 }
 
 .ftile-bg {
@@ -707,7 +783,7 @@ export default {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 78px;
+  width: calc(100% - 6px);
   display: flex;
   flex-direction: column;
   align-items: center;

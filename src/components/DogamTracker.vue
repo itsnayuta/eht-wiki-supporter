@@ -1,5 +1,6 @@
 <template>
   <div class="dogam-container">
+    <h1>Bộ Sưu Tập &amp; Rương</h1>
     <h3>{{ t.dogam.priorityTitle }}</h3>
     <p class="rune-note">{{ t.dogam.priorityDesc }}</p>
     <div class="dogam-scroll">
@@ -40,12 +41,16 @@
     </div>
 
     <div class="dogam-tools">
+      <label class="dogam-search">
+        <span>Tìm bộ hoặc món</span>
+        <input v-model="query" type="search" placeholder="Nhập tên bộ hoặc món" />
+      </label>
       <label class="dogam-filter">
         <input type="checkbox" v-model="dogamHideOwned" /> {{ t.dogam.hideOwned }}
       </label>
       <span class="dogam-tool-buttons">
-        <button @click="setSectionOwned(true)">{{ t.dogam.checkAll }}</button>
-        <button @click="setSectionOwned(false)">{{ t.dogam.uncheckAll }}</button>
+        <button type="button" @click="setSectionOwned(true)">{{ searchQuery ? 'Đánh dấu kết quả' : 'Đánh dấu cả mục' }}</button>
+        <button type="button" @click="setSectionOwned(false)">{{ searchQuery ? 'Bỏ dấu kết quả' : 'Bỏ dấu cả mục' }}</button>
       </span>
     </div>
 
@@ -64,11 +69,13 @@
           <template v-for="g in visibleSetGroups" :key="g.no">
             <tr class="set-head">
               <td colspan="5">
-                {{ g.no }}. {{ g.set }}
-                <span class="set-progress" :class="{ done: g.ownedCount === g.total }">{{ g.ownedCount }}/{{ g.total }}</span>
+                <button type="button" class="set-toggle" :aria-expanded="isSetOpen(g.no)" @click="toggleSet(g.no)">
+                  <span>{{ g.set }}</span>
+                  <span class="set-progress" :class="{ done: g.ownedCount === g.total }">{{ g.ownedCount }}/{{ g.total }}</span>
+                </button>
               </td>
             </tr>
-            <tr v-for="(it, i) in g.items" :key="i" :class="{ owned: isOwned(it.key) }">
+            <tr v-for="it in (isSetOpen(g.no) ? g.items : [])" :key="it.key" :class="{ owned: isOwned(it.key) }">
               <td>{{ it.cat }}</td>
               <td class="item-name">{{ it.name }}</td>
               <td :class="{ 'src-box': isBoxSource(it.src) }">{{ it.src || '-' }}</td>
@@ -77,7 +84,7 @@
             </tr>
           </template>
           <tr v-if="!visibleSetGroups.length">
-            <td colspan="5" class="dogam-empty">{{ t.dogam.empty }}</td>
+            <td colspan="5" class="dogam-empty">{{ emptyText }}</td>
           </tr>
         </tbody>
       </table>
@@ -104,7 +111,7 @@
             </td>
           </tr>
           <tr v-if="!visibleChonbiItems.length">
-            <td colspan="4" class="dogam-empty">{{ t.dogam.empty }}</td>
+            <td colspan="4" class="dogam-empty">{{ emptyText }}</td>
           </tr>
         </tbody>
       </table>
@@ -130,7 +137,7 @@
             <td><input type="checkbox" :aria-label="'Đã sở hữu ' + it.name" :checked="isOwned(it.key)" @change="toggleOwned(it.key)" /></td>
           </tr>
           <tr v-if="!visibleBoxItems.length">
-            <td colspan="5" class="dogam-empty">{{ t.dogam.empty }}</td>
+            <td colspan="5" class="dogam-empty">{{ emptyText }}</td>
           </tr>
         </tbody>
       </table>
@@ -153,6 +160,7 @@
 <script>
 import { dogamSets, boxAItems, boxBItems, chonbiItems, boxes } from '../data/dogamData';
 import { VI_TEXT } from '../i18n/translations';
+import { searchText } from '../utils/searchText';
 
 const BOX_SOURCES = ['반짝A', '반짝B', '촌비', 'Lấp Lánh A', 'Lấp Lánh B', 'Bí Mật TT'];
 const STORAGE_KEY = 'dogamOwnedItems';
@@ -164,6 +172,9 @@ export default {
       dogamOwned: {},
       dogamSection: 'sets',
       dogamHideOwned: false,
+      query: '',
+      openSets: {},
+      closedSearchSets: {},
       dogamSectionList: [
         { id: 'sets', label: 'Bộ Sưu Tập (61 Sets)' },
         { id: '반짝A', label: 'Hộp Lấp Lánh A' },
@@ -178,6 +189,12 @@ export default {
   computed: {
     t() {
       return VI_TEXT;
+    },
+    searchQuery() {
+      return searchText(this.query.trim());
+    },
+    emptyText() {
+      return this.searchQuery ? 'Không tìm thấy món phù hợp.' : this.t.dogam.empty;
     },
     boxStats() {
       return boxes.map(box => {
@@ -210,20 +227,36 @@ export default {
         }
         current.total += 1;
         if (this.dogamOwned[item.key]) current.ownedCount += 1;
-        if (!this.dogamHideOwned || !this.dogamOwned[item.key]) current.items.push(item);
+        if (this.matches(item)) current.items.push(item);
       });
       return groups.filter(g => g.items.length > 0);
     },
     visibleBoxItems() {
       const items = this.dogamSection === '반짝A' ? boxAItems : boxBItems;
-      return this.dogamHideOwned ? items.filter(i => !this.dogamOwned[i.key]) : items;
+      return items.filter(this.matches);
     },
     visibleChonbiItems() {
-      if (!this.dogamHideOwned) return chonbiItems;
-      return chonbiItems.filter(i => !i.key || !this.dogamOwned[i.key]);
+      return chonbiItems.filter(this.matches);
+    },
+  },
+  watch: {
+    searchQuery() {
+      this.closedSearchSets = {};
     },
   },
   methods: {
+    matches(item) {
+      return (!this.dogamHideOwned || !this.dogamOwned[item.key])
+        && searchText([item.set, item.name].join(' ')).includes(this.searchQuery);
+    },
+    isSetOpen(number) {
+      return this.searchQuery ? !this.closedSearchSets[number] : !!this.openSets[number];
+    },
+    toggleSet(number) {
+      const open = this.isSetOpen(number);
+      if (this.searchQuery) this.closedSearchSets[number] = open;
+      else this.openSets[number] = !open;
+    },
     isOwned(key) {
       return !!this.dogamOwned[key];
     },
@@ -239,13 +272,19 @@ export default {
       this.saveDogamOwned();
     },
     setSectionOwned(value) {
-      let keys;
+      let items;
       if (this.dogamSection === 'sets') {
-        keys = dogamSets.map(i => i.key);
+        items = dogamSets;
       } else if (this.dogamSection === '촌비') {
-        keys = chonbiItems.filter(i => i.key).map(i => i.key);
+        items = chonbiItems;
       } else {
-        keys = (this.dogamSection === '반짝A' ? boxAItems : boxBItems).map(i => i.key);
+        items = this.dogamSection === '반짝A' ? boxAItems : boxBItems;
+      }
+      if (this.searchQuery) items = items.filter(this.matches);
+      const keys = items.map(item => item.key).filter(Boolean);
+      if (!value && keys.some(this.isOwned)) {
+        const scope = this.searchQuery ? 'các kết quả đang hiển thị' : 'tất cả món trong mục này';
+        if (!window.confirm('Bỏ dấu sở hữu cho ' + scope + '?')) return;
       }
       keys.forEach(key => {
         if (value) {
@@ -278,6 +317,23 @@ export default {
 </script>
 
 <style scoped>
+.dogam-search {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 13rem;
+}
+
+.dogam-set-table .set-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+
 .dogam-container {
   margin-top: 8px;
 }

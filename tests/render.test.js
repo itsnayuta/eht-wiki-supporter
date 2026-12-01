@@ -27,6 +27,13 @@ function stripTags(html) {
 }
 
 describe('Vue Component Rendering Verification', () => {
+  it('provides shareable navigation links and marks the current destination', async () => {
+    const html = await renderToString(createSSRApp(SiteNavigation, { activeTab: 'rune' }));
+
+    expect(html).toMatch(/<a\b[^>]*href="#rune"[^>]*aria-current="page"[^>]*>/);
+    expect(html).toMatch(/<a\b[^>]*href="#formation"[^>]*>[^<]*Trình Sắp Đội Hình/);
+  });
+
   it('renders App.vue in Vietnamese with all 15 sections and zero stray Korean text', async () => {
     const html = await renderToString(createSSRApp(App));
     const visibleText = stripTags(html);

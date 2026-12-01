@@ -1,42 +1,62 @@
 <template>
-  <div class="kills-calculator-container">
-    <h3>{{ t.kills.title }}</h3>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th v-for="h in t.kills.headers" :key="h">{{ h }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(record, index) in killsRecords" :key="index">
-            <td><input type="number" aria-label="Tháng" v-model.number="record.month" min="1" max="12" :placeholder="t.kills.placeholders.month" /></td>
-            <td><input type="number" aria-label="Ngày" v-model.number="record.day" min="1" max="31" :placeholder="t.kills.placeholders.day" /></td>
-            <td><input type="number" aria-label="Giờ" v-model.number="record.hour" min="0" max="23" :placeholder="t.kills.placeholders.hour" /></td>
-            <td><input type="number" aria-label="Phút" v-model.number="record.minute" min="0" max="59" :placeholder="t.kills.placeholders.minute" /></td>
-            <td><input type="number" aria-label="Tổng số quái" v-model.number="record.kills" min="0" :placeholder="t.kills.placeholders.kills" /></td>
-            <td><input type="text" aria-label="Kill mỗi giờ" :value="record.kph !== null ? record.kph : ''" readonly class="kpm-display-input" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="kills-buttons">
-      <button type="button" @click="fillCurrentTime">{{ t.kills.fillNow }}</button>
+  <div class="kills-calculator">
+    <h1>{{ t.kills.title }}</h1>
+    <div class="kills-actions">
+      <button ref="fillNowButton" type="button" class="kills-now" @click="fillCurrentTime">{{ t.kills.fillNow }}</button>
       <button type="button" @click="addKillsRecord">{{ t.kills.addRow }}</button>
-      <button type="button" @click="resetKillsRecords">{{ t.kills.resetAll }}</button>
-      <button type="button" @click="resetExcludingLastKillsRecord">{{ t.kills.resetKeepLast }}</button>
+    </div>
+    <p v-if="!hasRate" class="kills-status" role="status">
+      {{ hasCompleteRecord ? 'Nhập đủ hai mốc liên tiếp để tính Kill / Giờ.' : 'Nhập thời gian và tổng số quái của Trưởng làng để ghi mốc đầu tiên.' }}
+    </p>
+
+    <fieldset v-for="(record, index) in killsRecords" :key="index" class="kills-record">
+      <legend>Mốc {{ index + 1 }}</legend>
+      <div class="kills-record-grid">
+        <div class="kills-time">
+          <label v-for="{ key, label, min, max } in timeFields" :key="key" class="kills-field">
+            <span>{{ label }}</span>
+            <input v-model.number="record[key]" type="number" inputmode="numeric" :min="min" :max="max" />
+          </label>
+        </div>
+        <div class="kills-counts">
+          <label class="kills-field">
+            <span>{{ t.kills.headers[4] }}</span>
+            <input v-model.number="record.kills" type="number" inputmode="numeric" min="0" />
+          </label>
+          <div class="kills-field kills-rate">
+            <span :id="'kills-rate-' + index">{{ t.kills.headers[5] }}</span>
+            <output :aria-labelledby="'kills-rate-' + index" :class="{ 'has-rate': record.kph !== null }">{{ record.kph ?? '—' }}</output>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="kills-actions kills-management">
+      <button type="button" :disabled="!hasCompleteRecord" @click="openResetDialog(true)">{{ t.kills.resetKeepLast }}</button>
+      <button type="button" class="kills-clear" :disabled="!hasRecordData" @click="openResetDialog(false)">{{ t.kills.resetAll }}</button>
     </div>
 
+    <h2>{{ t.common.guideHeading }}</h2>
     <ol class="kills-guide">
-      <h3>{{ t.common.guideHeading }}</h3>
-      <li>Nhập <strong>Tháng, Ngày, Giờ, Phút</strong> và <strong>Tổng số quái của Trưởng làng</strong> vào dòng đầu tiên.</li>
-      <li>Nhấn <strong>Điền giờ hiện tại</strong> để tự điền mốc thời gian hiện tại vào dòng trống tiếp theo (hệ thống tự thêm dòng mới nếu bảng đã kín).</li>
-      <li>Sau một khoảng thời gian farm, mở lại game và nhập mốc thời gian mới cùng tổng số quái ở dòng kế tiếp; hệ thống sẽ tính ra số <strong>Kill / Giờ</strong> dựa trên chênh lệch với dòng liền trước.</li>
-      <li>Dùng nút <strong>Thêm dòng</strong> để ghi chép thêm nhiều mốc theo dõi.</li>
-      <li>Nhấn <strong>Xóa toàn bộ bảng</strong> để đặt lại toàn bộ dữ liệu về 4 dòng trống ban đầu.</li>
-      <li>Nhấn <strong>Giữ lại dòng cuối đầy đủ</strong> khi bảng quá dài để dời bản ghi hoàn chỉnh cuối cùng lên dòng đầu tiên và xóa phần còn lại.</li>
+      <li>Ghi tổng số quái của Trưởng làng tại mỗi mốc thời gian.</li>
+      <li><strong>{{ t.kills.fillNow }}</strong> điền thời gian vào mốc tiếp theo còn trống hoặc tạo mốc mới nếu cần.</li>
+      <li><strong>Kill / Giờ</strong> được tính theo chênh lệch tổng số quái và thời gian giữa hai mốc liên tiếp.</li>
     </ol>
+
+    <dialog ref="resetDialog" class="kills-reset-dialog" aria-labelledby="kills-reset-title" aria-describedby="kills-reset-detail">
+      <h2 id="kills-reset-title">{{ keepLast ? t.kills.resetKeepLast : t.kills.resetAll }}?</h2>
+      <p id="kills-reset-detail">
+        {{ keepLast
+          ? 'Mốc đầy đủ cuối cùng sẽ được chuyển lên đầu. Các mốc khác sẽ bị xóa.'
+          : 'Mọi mốc thời gian và số quái đã nhập sẽ bị xóa.' }}
+      </p>
+      <form method="dialog" class="kills-actions">
+        <button type="submit" autofocus>Hủy</button>
+        <button type="button" class="kills-clear" @click="confirmReset">
+          {{ keepLast ? 'Giữ mốc cuối' : 'Xóa toàn bộ' }}
+        </button>
+      </form>
+    </dialog>
   </div>
 </template>
 
@@ -57,7 +77,27 @@ export default {
     return {
       t: VI_TEXT,
       killsRecords: createInitialKillRecords(),
+      keepLast: false,
+      timeFields: [
+        { key: 'month', label: 'Tháng', min: 1, max: 12 },
+        { key: 'day', label: 'Ngày', min: 1, max: 31 },
+        { key: 'hour', label: 'Giờ', min: 0, max: 23 },
+        { key: 'minute', label: 'Phút', min: 0, max: 59 },
+      ],
     };
+  },
+  computed: {
+    hasCompleteRecord() {
+      return this.killsRecords.some(isCompleteKillRecord);
+    },
+    hasRate() {
+      return this.killsRecords.some(record => record.kph !== null);
+    },
+    hasRecordData() {
+      return this.killsRecords.some(record =>
+        ['month', 'day', 'hour', 'minute', 'kills'].some(key => record[key] != null && record[key] !== '')
+      );
+    },
   },
   mounted() {
     this.loadKillsRecords();
@@ -94,19 +134,29 @@ export default {
       targetRecord.hour = now.getHours();
       targetRecord.minute = now.getMinutes();
     },
+    async openResetDialog(keepLast) {
+      this.keepLast = keepLast;
+      await this.$nextTick();
+      this.$refs.resetDialog.showModal();
+    },
+    confirmReset() {
+      this.$refs.resetDialog.close();
+      if (this.keepLast) {
+        this.resetExcludingLastKillsRecord();
+      } else {
+        this.resetKillsRecords();
+        this.$refs.fillNowButton.focus();
+      }
+    },
     resetKillsRecords() {
       this.killsRecords = createInitialKillRecords();
     },
     resetExcludingLastKillsRecord() {
-      if (this.killsRecords.length > 0) {
-        const lastCandidate = this.killsRecords[this.killsRecords.length - 1];
-        if (isCompleteKillRecord(lastCandidate)) {
-          const lastRecord = { ...lastCandidate, kph: null };
-          this.killsRecords = [lastRecord, emptyKillRecord(), emptyKillRecord(), emptyKillRecord()];
-          return;
-        }
-      }
-      this.resetKillsRecords();
+      const lastRecord = this.killsRecords.findLast(isCompleteKillRecord);
+      if (!lastRecord) return;
+      const records = createInitialKillRecords();
+      records[0] = { ...lastRecord, kph: null };
+      this.killsRecords = records;
     },
     saveKillsRecords() {
       try {
@@ -137,40 +187,146 @@ export default {
 </script>
 
 <style scoped>
-.table-scroll {
-  overflow-x: auto;
-}
-
-.kills-calculator-container table {
-  min-width: 520px;
-}
-
-.kills-calculator-container table input {
-  width: 100%;
-  padding: 6px;
-  box-sizing: border-box;
-}
-
-.kills-calculator-container table th,
-.kills-calculator-container table td {
-  padding: 6px;
-}
-
-.kills-buttons {
-  margin-top: 12px;
+.kills-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
-.kills-buttons button {
-  flex: 1 1 160px;
+.kills-actions button {
+  max-width: 100%;
 }
 
-.kills-calculator-container table input.kpm-display-input {
-  background-color: var(--eht-emerald-soft);
+.kills-actions .kills-now {
+  border-color: var(--eht-gold);
+  background: var(--eht-gold-soft);
+  color: var(--eht-gold-ink);
+}
+
+.kills-status {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+
+.kills-record {
+  min-inline-size: 0;
+  margin: 12px 0 0;
+  padding: 6px 12px 12px;
+  border: 1px solid var(--eht-border);
+  border-radius: 10px;
+  background: var(--eht-surface-2);
+}
+
+.kills-record legend {
+  padding: 0 5px;
+  color: var(--eht-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.kills-record-grid,
+.kills-time,
+.kills-counts {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.kills-record-grid {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+}
+
+.kills-time {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kills-counts {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.kills-field {
+  display: grid;
+  align-content: space-between;
+  min-width: 0;
+  gap: 4px;
+  color: var(--eht-ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.kills-field input,
+.kills-rate output {
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.kills-time input {
+  appearance: textfield;
+}
+
+.kills-time input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.kills-rate output {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 4px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--eht-border);
+  border-radius: 7px;
+  background: var(--eht-surface-3);
+  color: var(--eht-ink-muted);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.kills-rate .has-rate {
+  background: var(--eht-emerald-soft);
   color: var(--eht-emerald-ink);
-  border-color: rgba(34, 181, 120, 0.35);
-  font-weight: 800;
+}
+
+.kills-management {
+  margin: 16px 0 24px;
+}
+
+.kills-actions .kills-clear:not(:disabled) {
+  color: var(--eht-crimson);
+  background: var(--eht-crimson-soft);
+}
+
+.kills-management button:disabled {
+  opacity: 0.6;
+}
+
+.kills-guide {
+  margin-top: 0;
+}
+
+.kills-reset-dialog {
+  max-width: min(30rem, calc(100% - 24px));
+  padding: 20px;
+  border: 1px solid var(--eht-border-strong);
+  border-radius: 12px;
+  background: var(--eht-surface);
+  color: var(--eht-ink);
+  box-shadow: var(--eht-shadow);
+}
+
+.kills-reset-dialog::backdrop {
+  background: rgb(0 0 0 / 68%);
+}
+
+.kills-reset-dialog h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .kills-record-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

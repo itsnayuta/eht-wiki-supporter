@@ -1,9 +1,13 @@
 <template>
   <section class="reference-info">
+    <h1>{{ kind === 'tempering' ? '35 Dòng Tôi Luyện Lửa Địa Ngục' : '33 Tính Cách Thợ Săn' }}</h1>
+    <label class="reference-filter">
+      {{ kind === 'tempering' ? 'Tìm dòng tôi luyện' : 'Tìm tính cách' }}
+      <input v-model="query" type="search" placeholder="Nhập tên hoặc hiệu ứng" />
+    </label>
     <template v-if="kind === 'tempering'">
-      <h3>35 Dòng Tôi Luyện Lửa Địa Ngục (Hellfire Tempering)</h3>
       <p>Trang bị cấp SSS và L (Tối Thượng) có xác suất xuất hiện từng dòng giống nhau. Khoảng số là giá trị N(%) trong mô tả dòng.</p>
-      <div class="reference-scroll">
+      <div class="reference-scroll" tabindex="0" role="region" aria-label="Bảng dòng tôi luyện">
         <table>
           <thead>
             <tr>
@@ -15,13 +19,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="o in temperingOptions" :key="o.name">
+            <tr v-for="o in matchingRows" :key="o.name">
               <td>{{ o.name }}</td>
               <td>{{ o.stack ? 'Có thể' : 'Không' }}</td>
               <td>{{ o.chance.toFixed(2) }}%</td>
               <td>{{ o.sss }}</td>
               <td>{{ o.legendary }}</td>
             </tr>
+            <tr v-if="!matchingRows.length"><td colspan="5">Không tìm thấy dòng tôi luyện phù hợp.</td></tr>
           </tbody>
         </table>
       </div>
@@ -31,29 +36,27 @@
       </a>
     </template>
     <template v-else>
-      <h3>33 Tính Cách Thợ Săn (Personalities)</h3>
       <div class="personality-legend" aria-label="Chú thích nhóm tính cách">
         <span v-for="(label, category) in personalityCategories" :key="category" :class="['legend-pill', 'personality-' + category]">
           {{ label }}
         </span>
       </div>
-      <div class="reference-scroll">
+      <div class="reference-scroll" tabindex="0" role="region" aria-label="Bảng tính cách">
         <table>
           <thead>
             <tr>
-              <th>STT</th>
               <th>Tính cách</th>
               <th>Hiệu ứng</th>
               <th>Phân loại</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(p, i) in personalities" :key="p.name">
-              <td>{{ i + 1 }}</td>
+            <tr v-for="p in matchingRows" :key="p.name">
               <td :class="'personality-' + p.category">{{ p.name }}</td>
               <td :class="'personality-' + p.category">{{ p.effect }}</td>
               <td :class="'personality-' + p.category">{{ personalityCategories[p.category] }}</td>
             </tr>
+            <tr v-if="!matchingRows.length"><td colspan="3">Không tìm thấy tính cách phù hợp.</td></tr>
           </tbody>
         </table>
       </div>
@@ -66,17 +69,32 @@
 
 <script>
 import { temperingOptions, personalities, personalityCategories } from '../data/referenceData';
+import { searchText } from '../utils/searchText';
 
 export default {
   name: 'ReferenceTables',
   props: {
     kind: { type: String, required: true },
   },
-  data: () => ({ temperingOptions, personalities, personalityCategories }),
+  data: () => ({ query: '', personalityCategories }),
+  computed: {
+    matchingRows() {
+      const term = searchText(this.query.trim());
+      const rows = this.kind === 'tempering' ? temperingOptions : personalities;
+      return rows.filter(row => searchText([row.name, row.effect].join(' ')).includes(term));
+    },
+  },
 };
 </script>
 
 <style scoped>
+.reference-filter {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 22rem);
+  font-weight: 600;
+}
+
 .reference-info {
   max-width: 1100px;
   margin: 8px auto;
@@ -113,6 +131,11 @@ th {
   background: var(--eht-surface-2);
   color: var(--eht-gold);
   white-space: nowrap;
+}
+
+.reference-scroll:focus-visible {
+  outline: 2px solid var(--eht-gold);
+  outline-offset: 2px;
 }
 
 tbody tr:nth-child(even) {

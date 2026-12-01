@@ -1,6 +1,6 @@
 <template>
   <div class="pet-container">
-    <h3>Cẩm Nang Trang Bị Thú Cưỡi (Riding Pet)</h3>
+    <h1>Trang Bị Thú Cưỡi</h1>
     <p class="rune-note">Gộp mô tả hiệu ứng kỹ năng và danh sách nghề áp dụng trong cùng một thẻ để tiện đối chiếu.</p>
 
     <div v-for="set in petEquipSets" :key="set.name" class="pet-set">

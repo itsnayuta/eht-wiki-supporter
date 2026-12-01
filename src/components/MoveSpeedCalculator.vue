@@ -1,159 +1,88 @@
 <template>
-  <div>
-    <h3>{{ t.move.title }}</h3>
-    <table class="move-speed-table">
-      <tbody>
-        <tr>
-          <td>{{ t.move.hunterRank }}</td>
-          <td>
-            <select aria-label="Buff Bậc Thợ Săn" v-model.number="moveBuffs.hunterRank">
-              <option value="0">{{ t.move.ranks.none }}</option>
-              <option value="10">{{ t.move.ranks.H }}</option>
-              <option value="20">{{ t.move.ranks.L }}</option>
-              <option value="30">{{ t.move.ranks.U }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.building }}</td>
-          <td class="slider-cell">
-            <input type="range" min="0" max="50" step="1" aria-label="Công trình thị trấn" v-model.number="moveBuffs.building" />
-            <input type="number" min="0" max="50" aria-label="Giá trị công trình" v-model.number="moveBuffs.building" class="slider-input" />
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.clothes }}</td>
-          <td>
-            <select aria-label="Ngoại trang Áo" v-model.number="moveBuffs.clothes">
-              <option value="0">{{ t.common.notApplied }}</option>
-              <option value="40">{{ t.common.applied }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.wings }}</td>
-          <td>
-            <select aria-label="Ngoại trang Cánh" v-model.number="moveBuffs.wings">
-              <option value="0">{{ t.common.notApplied }}</option>
-              <option value="20">{{ t.common.applied }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.seal }}</td>
-          <td>
-            <select aria-label="Ấn ký" v-model.number="moveBuffs.seal">
-              <option value="0">{{ t.common.notApplied }}</option>
-              <option value="20">{{ t.common.applied }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.riding }}</td>
-          <td>
-            <select aria-label="Thú cưỡi" v-model.number="moveBuffs.riding">
-              <option value="0">{{ t.common.notApplied }}</option>
-              <option value="30">{{ t.common.applied }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.secret }}</td>
-          <td class="slider-cell">
-            <input type="range" min="0" max="15" step="1" aria-label="Bí pháp tốc chạy" v-model.number="moveBuffs.secret" />
-            <input type="number" min="0" max="15" aria-label="Giá trị bí pháp" v-model.number="moveBuffs.secret" class="slider-input" />
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.rune }}</td>
-          <td>
-            <input type="number" aria-label="Đá bổ trợ tốc chạy" v-model.number="moveBuffs.rune" :placeholder="t.common.inputPlaceholder" class="full-width-input" />
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.equipmentTotal }}</td>
-          <td>
-            <input type="number" aria-label="Tổng tốc chạy trang bị" v-model.number="moveBuffs.equipmentTotal" :placeholder="t.common.inputPlaceholder" class="full-width-input" />
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.horseshoe }}</td>
-          <td>
-            <select aria-label="Móng sắt thú cưỡi" v-model.number="moveBuffs.horseshoe">
-              <option value="0">{{ t.common.none }}</option>
-              <option value="15">Hạng B (+15)</option>
-              <option value="30">Hạng A (+30)</option>
-              <option value="45">Hạng S (+45)</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.personality }}</td>
-          <td>
-            <select aria-label="Tính cách tốc chạy" v-model.number="moveBuffs.personality">
-              <option value="0">{{ t.common.none }}</option>
-              <option value="10">{{ t.move.personalitySwift }}</option>
-              <option value="7">{{ t.move.personalityHeroic }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.frozenSoul }}</td>
-          <td>
-            <select aria-label="Linh hồn băng giá" v-model.number="moveBuffs.frozenSoul">
-              <option value="0">{{ t.common.notApplied }}</option>
-              <option value="80">{{ t.common.applied }}</option>
-            </select>
-          </td>
-        </tr>
-        <tr>
-          <td>{{ t.move.greatDemon }}</td>
-          <td>
-            <select aria-label="Vũ khí Đại Ác Ma" v-model.number="moveBuffs.greatDemon">
-              <option value="0">{{ t.common.notApplied }}</option>
-              <option value="200">{{ t.common.applied }}</option>
-            </select>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="move-speed-results">
-      <h4>{{ t.move.resultTitle }}</h4>
-      <div class="result-item">
-        <span class="label">{{ t.move.totalLabel }}</span>
-        <span class="value">{{ totalMoveSpeed }}%</span>
-      </div>
-      <div class="result-item result-note">
-        <span class="label">{{ t.move.galeNote }}</span>
-      </div>
-      <div class="result-item result-note">
-        <span class="label">{{ t.move.trueGaleNote }}</span>
-      </div>
+  <div class="move-calculator">
+    <h1>{{ t.move.title }}</h1>
+    <div class="move-summary">
+      <span>Tổng tốc độ di chuyển tăng thêm</span>
+      <output aria-live="polite">{{ totalMoveSpeed }}%</output>
     </div>
 
-    <div class="requirement-table-container">
-      <h4>{{ t.move.reqTitle }}</h4>
-      <table>
+    <form class="move-controls" @submit.prevent>
+      <label class="move-field">
+        <span>{{ t.move.hunterRank }} (%)</span>
+        <select v-model.number="moveBuffs.hunterRank">
+          <option value="0">{{ t.move.ranks.none }}</option>
+          <option value="10">{{ t.move.ranks.H }}</option>
+          <option value="20">{{ t.move.ranks.L }}</option>
+          <option value="30">{{ t.move.ranks.U }}</option>
+        </select>
+      </label>
+      <div class="move-field">
+        <label for="move-building">Công trình thị trấn <small>(0–50%)</small></label>
+        <div class="move-slider">
+          <input type="range" min="0" max="50" aria-label="Thanh trượt công trình thị trấn (%)" v-model.number="moveBuffs.building" />
+          <input id="move-building" type="number" inputmode="numeric" min="0" max="50" v-model.number="moveBuffs.building" />
+        </div>
+      </div>
+      <label v-for="{ key, label, value } in toggleBuffs" :key="key" class="move-field">
+        <span>{{ label }}</span>
+        <select v-model.number="moveBuffs[key]">
+          <option value="0">{{ t.common.notApplied }}</option>
+          <option :value="value">{{ t.common.applied }} (+{{ value }}%)</option>
+        </select>
+      </label>
+      <div class="move-field">
+        <label for="move-secret">Bí pháp <small>(0–15%)</small></label>
+        <div class="move-slider">
+          <input type="range" min="0" max="15" aria-label="Thanh trượt bí pháp (%)" v-model.number="moveBuffs.secret" />
+          <input id="move-secret" type="number" inputmode="numeric" min="0" max="15" v-model.number="moveBuffs.secret" />
+        </div>
+      </div>
+      <label class="move-field">
+        <span>{{ t.move.rune }} (%)</span>
+        <input type="number" inputmode="decimal" v-model.number="moveBuffs.rune" :placeholder="t.common.inputPlaceholder" />
+      </label>
+      <label class="move-field">
+        <span>{{ t.move.equipmentTotal }} (%)</span>
+        <input type="number" inputmode="decimal" v-model.number="moveBuffs.equipmentTotal" :placeholder="t.common.inputPlaceholder" />
+      </label>
+      <label class="move-field">
+        <span>{{ t.move.horseshoe }}</span>
+        <select v-model.number="moveBuffs.horseshoe">
+          <option value="0">{{ t.common.none }}</option>
+          <option value="15">Hạng B (+15%)</option>
+          <option value="30">Hạng A (+30%)</option>
+          <option value="45">Hạng S (+45%)</option>
+        </select>
+      </label>
+      <label class="move-field">
+        <span>{{ t.move.personality }} (%)</span>
+        <select v-model.number="moveBuffs.personality">
+          <option value="0">{{ t.common.none }}</option>
+          <option value="10">{{ t.move.personalitySwift }}</option>
+          <option value="7">{{ t.move.personalityHeroic }}</option>
+        </select>
+      </label>
+    </form>
+
+    <h2>{{ t.move.reqTitle }}</h2>
+    <div class="move-requirements">
+      <table v-for="{ maxAmp, label } in shoeVariants" :key="maxAmp">
+        <caption>{{ label }}</caption>
         <thead>
           <tr>
-            <th>{{ t.move.reqRate }}</th>
-            <th>{{ t.move.reqGale }}</th>
-            <th>{{ t.move.deficitCol }}</th>
-            <th>{{ t.move.reqTrueGale }}</th>
-            <th>{{ t.move.deficitCol }}</th>
+            <th scope="col">{{ t.move.reqRate }}</th>
+            <th scope="col">Mốc tốc chạy</th>
+            <th scope="col">{{ t.move.deficitCol }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="rate in requirementRates" :key="rate">
-            <td>{{ rate }}%</td>
-            <td>{{ requiredSpeed(30, rate) }}</td>
-            <td :class="{ met: isMet(requiredSpeed(30, rate)) }">
-              {{ deficitText(requiredSpeed(30, rate)) }} ({{ currentAmp(30, rate) }}%)
-            </td>
-            <td>{{ requiredSpeed(40, rate) }}</td>
-            <td :class="{ met: isMet(requiredSpeed(40, rate)) }">
-              {{ deficitText(requiredSpeed(40, rate)) }} ({{ currentAmp(40, rate) }}%)
+            <th scope="row">{{ rate }}%</th>
+            <td>{{ requiredSpeed(maxAmp, rate) }}%</td>
+            <td>
+              <span v-if="isMet(requiredSpeed(maxAmp, rate))" class="met">{{ t.move.met }}</span>
+              <span v-else>{{ deficitText(requiredSpeed(maxAmp, rate)) }}%</span>
+              <small>({{ currentAmp(maxAmp, rate) }}%)</small>
             </td>
           </tr>
         </tbody>
@@ -191,6 +120,18 @@ export default {
         frozenSoul: 0,
         greatDemon: 0,
       },
+      toggleBuffs: [
+        { key: 'clothes', label: VI_TEXT.move.clothes, value: 40 },
+        { key: 'wings', label: VI_TEXT.move.wings, value: 20 },
+        { key: 'seal', label: VI_TEXT.move.seal, value: 20 },
+        { key: 'riding', label: VI_TEXT.move.riding, value: 30 },
+        { key: 'frozenSoul', label: 'Linh Hồn Băng Giá (Cung Băng Giá)', value: 80 },
+        { key: 'greatDemon', label: 'Vũ khí Đại Ác Ma', value: 200 },
+      ],
+      shoeVariants: [
+        { label: VI_TEXT.move.galeNote, maxAmp: 30 },
+        { label: VI_TEXT.move.trueGaleNote, maxAmp: 40 },
+      ],
       requirementRates: [3, 4, 5, 6, 7, 8, 9, 10],
     };
   },
@@ -207,12 +148,9 @@ export default {
       return currentMoveAmp(this.totalMoveSpeed, maxAmp, rate);
     },
     deficitText(required) {
-      const d = moveSpeedDeficit(this.totalMoveSpeed, required);
-      if (d === null) return this.t.move.met;
-      return d;
+      return moveSpeedDeficit(this.totalMoveSpeed, required);
     },
     isMet(required) {
-      if (required === 'N/A') return false;
       return this.totalMoveSpeed >= required;
     },
   },
@@ -220,77 +158,101 @@ export default {
 </script>
 
 <style scoped>
-.move-speed-table {
-  margin-top: 12px;
-}
-
-.move-speed-table td:first-child {
-  width: 50%;
-  text-align: left;
-  padding-left: 14px;
+.move-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--eht-border);
+  border-radius: 10px;
+  background: var(--eht-gold-soft);
   font-weight: 600;
 }
 
-.slider-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.move-summary output {
+  color: var(--eht-gold-ink);
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
 }
 
-.slider-cell input[type="range"] {
-  flex-grow: 1;
+.move-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
-.slider-cell .slider-input {
-  width: 72px;
+.move-field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  align-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-.full-width-input {
+.move-field :is(input, select) {
+  min-width: 0;
   width: 100%;
 }
 
-.move-speed-results {
-  margin-top: 24px;
-  padding: 18px 20px;
-  border: 1px solid var(--eht-gold);
-  border-radius: 10px;
-  background-color: var(--eht-gold-soft);
-}
-
-.move-speed-results h4 {
-  margin-top: 0;
-}
-
-.move-speed-results .result-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  font-size: 16px;
-}
-
-.move-speed-results .result-item .label {
-  font-weight: 700;
-  color: var(--eht-ink);
-}
-
-.move-speed-results .result-item .value {
-  color: var(--eht-gold-ink);
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.move-speed-results .result-item.result-note .label {
-  font-weight: 500;
-  font-size: 14px;
+.move-field small {
   color: var(--eht-ink-muted);
+  font-size: inherit;
+  font-weight: 400;
 }
 
-.requirement-table-container {
-  margin-top: 24px;
-  overflow-x: auto;
+.move-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 12px;
 }
 
-.requirement-table-container td.met {
+.move-slider input[type="range"] {
+  margin: 0;
+}
+
+.move-requirements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 16px;
+}
+
+.move-requirements table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-requirements caption {
+  padding: 0 0 8px;
+  text-align: left;
+  font-weight: 650;
+}
+
+.move-requirements :is(th, td) {
+  padding: 8px 5px;
+  overflow-wrap: break-word;
+}
+
+.move-requirements th:first-child {
+  width: 23%;
+}
+
+.move-requirements td small {
+  display: block;
+  color: var(--eht-ink-muted);
+  font-size: inherit;
+}
+
+.move-requirements .met {
   color: var(--eht-emerald-ink);
   font-weight: 700;
 }

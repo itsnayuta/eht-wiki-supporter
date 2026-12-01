@@ -1,5 +1,6 @@
 <template>
   <div class="equip-grade-container">
+    <h1>Bảng Phân Cấp Chỉ Số Trang Bị</h1>
     <div class="equip-grade-tabs" role="tablist" aria-label="Bậc trang bị">
       <button
         v-for="g in equipGrades"
@@ -13,7 +14,7 @@
       </button>
     </div>
 
-    <h3>Bảng Phân Cấp Chỉ Số Trang Bị {{ currentEquipGrade.label }}</h3>
+    <h2>{{ currentEquipGrade.label }}</h2>
 
     <div class="rune-scroll">
       <table class="equip-grade-table">

@@ -1,11 +1,11 @@
 <template>
   <div class="league-container">
-    <h3>{{ t.league.title }}</h3>
+    <h1>{{ t.league.title }}</h1>
 
     <div class="league-finder">
       <label class="league-finder-label" for="league-rating-input">{{ t.league.myRating }}</label>
       <input id="league-rating-input" type="number" min="0" v-model.number="myRating" placeholder="VD: 2450" />
-      <div v-if="myTier" class="league-result">
+      <div v-if="myTier" class="league-result" role="status">
         <span class="league-result-tier" :style="{ backgroundColor: leagueColor(myTier.group) }">{{ myTier.tier }}</span>
         <span class="league-result-honor">{{ t.league.honorScore }}: {{ myTier.honor }}</span>
       </div>
