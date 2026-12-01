@@ -1,0 +1,47 @@
+// Nguồn: Hướng dẫn Sưu tập Cổ Vật Evil Hunter Tycoon VN (v1.376+)
+// Tỷ lệ rơi của tất cả 30 Cổ Vật đều là 1/30.
+
+export const relics = [
+  { storageKey: '청옥 펜던트', name: 'Dây chuyền Sapphire', effect: 'Tăng ATK 1 / 2 / 3.5 / 5.5 / 8 / 11 / 14.5 / 18.5 / 23 / 28%', prob: '1/30' },
+  { storageKey: '파괴의 완갑', name: 'Vòng tay Hủy Diệt', effect: 'Tăng ATK 1 / 2 / 3.5 / 5.5 / 8 / 11 / 14.5 / 18.5 / 23 / 28%', prob: '1/30' },
+  { storageKey: '투신의 부적', name: 'Bùa Chiến Thần', effect: 'Tăng ATK 1 / 2 / 3.5 / 5.5 / 8 / 11 / 14.5 / 18.5 / 23 / 28%', prob: '1/30' },
+  { storageKey: '태양의 견갑', name: 'Giáp Vai Mặt Trời', effect: 'Tăng DEF 2 / 4 / 7 / 11 / 16 / 22 / 29 / 37 / 46 / 56%', prob: '1/30' },
+  { storageKey: '수호의 장갑', name: 'Găng Tay Thủ Hộ', effect: 'Tăng DEF 2 / 4 / 7 / 11 / 16 / 22 / 29 / 37 / 46 / 56%', prob: '1/30' },
+  { storageKey: '심해의 샘물', name: 'Nước Suối Biển Sâu', effect: 'Tăng HP 2 / 4 / 7 / 11 / 16 / 22 / 29 / 37 / 46 / 56%', prob: '1/30' },
+  { storageKey: '생기의 비약', name: 'Linh Dược Sinh Khí', effect: 'Tăng HP 2 / 4 / 7 / 11 / 16 / 22 / 29 / 37 / 46 / 56%', prob: '1/30' },
+  { storageKey: '숲의 이슬', name: 'Sương Rừng', effect: 'Tăng HP 2 / 4 / 7 / 11 / 16 / 22 / 29 / 37 / 46 / 56%', prob: '1/30' },
+  { storageKey: '가시 반지', name: 'Nhẫn Gai', effect: 'Tăng ST Chí mạng 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '사냥의 징표', name: 'Dấu Ấn Săn Bắn', effect: 'Tăng ST Chí mạng 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '간파의 양피지', name: 'Giấy Da Thấu Thị', effect: 'Tăng ST Chí mạng 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '푸른 진혼곡', name: 'Khúc Cầu Hồn Xanh', effect: 'Tăng ST lên Boss 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '칠흑의 깃털', name: 'Lông Vũ Đen Tuyền', effect: 'Tăng ST lên Boss 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '주시자의 패', name: 'Thẻ Bài Kẻ Quan Sát', effect: 'Tăng ST lên Boss 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '주술 송곳니', name: 'Nanh Bùa Chú', effect: 'Tăng ST lên Quái nhân 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '칠흑의 족쇄', name: 'Xiềng Đen Tuyền', effect: 'Tăng ST lên Quái nhân 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '원혼의 해골', name: 'Sọ Oan Hồn', effect: 'Tăng ST lên Quái nhân 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '선혈의 구슬', name: 'Ngọc Máu Tươi', effect: 'Tăng ST lên Quỷ 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '푸른 혼불', name: 'Hồn Hỏa Xanh', effect: 'Tăng ST lên Quỷ 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '영혼의 비석', name: 'Bia Mộ Linh Hồn', effect: 'Tăng ST lên Xác sống 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '정화의 깃털', name: 'Lông Vũ Thanh Tẩy', effect: 'Tăng ST lên Xác sống 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '맹독의 띠', name: 'Đai Kịch Độc', effect: 'Tăng ST lên Thú 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '태초의 알', name: 'Trứng Nguyên Sơ', effect: 'Tăng ST lên Thú 1.5 / 3 / 5.25 / 8.25 / 12 / 16.5 / 21.75 / 27.75 / 34.5 / 42%', prob: '1/30' },
+  { storageKey: '부의 천칭', name: 'Cán Cân Của Cải', effect: 'Tăng Vàng nhận được 1 / 2 / 3.5 / 5.5 / 8 / 11 / 14.5 / 18.5 / 23 / 28%', prob: '1/30' },
+  { storageKey: '풍요의 모래시계', name: 'Đồng Hồ Cát Phú Nhiêu', effect: 'Tăng Vàng nhận được 1 / 2 / 3.5 / 5.5 / 8 / 11 / 14.5 / 18.5 / 23 / 28%', prob: '1/30' },
+  { storageKey: '광기의 단검', name: 'Đoản Kiếm Điên Cuồng', effect: 'Khuếch đại sát thương hệ Berserker 0.5 / 1 / 1.75 / 2.75 / 4 / 5.5 / 7.25 / 9.25 / 11.5 / 14%', prob: '1/30' },
+  { storageKey: '성광의 낫', name: 'Lưỡi Hái Thánh Quang', effect: 'Khuếch đại sát thương hệ Paladin 0.5 / 1 / 1.75 / 2.75 / 4 / 5.5 / 7.25 / 9.25 / 11.5 / 14%', prob: '1/30' },
+  { storageKey: '집중의 단안경', name: 'Kính Một Mắt Tập Trung', effect: 'Khuếch đại sát thương hệ Ranger 0.5 / 1 / 1.75 / 2.75 / 4 / 5.5 / 7.25 / 9.25 / 11.5 / 14%', prob: '1/30' },
+  { storageKey: '마력의 산호', name: 'San Hô Ma Lực', effect: 'Khuếch đại sát thương hệ Sorcerer 0.5 / 1 / 1.75 / 2.75 / 4 / 5.5 / 7.25 / 9.25 / 11.5 / 14%', prob: '1/30' },
+  { storageKey: '암흑경 파편', name: 'Mảnh Gương Hắc Ám', effect: 'Khuếch đại sát thương hệ Dark Knight 0.5 / 1 / 1.75 / 2.75 / 4 / 5.5 / 7.25 / 9.25 / 11.5 / 14%', prob: '1/30' },
+];
+
+export const relicLevelUp = [
+  { step: 'Lv.1 -> Lv.2', count: 10 },
+  { step: 'Lv.2 -> Lv.3', count: 15 },
+  { step: 'Lv.3 -> Lv.4', count: 20 },
+  { step: 'Lv.4 -> Lv.5', count: 25 },
+  { step: 'Lv.5 -> Lv.6', count: 30 },
+  { step: 'Lv.6 -> Lv.7', count: 35 },
+  { step: 'Lv.7 -> Lv.8', count: 40 },
+  { step: 'Lv.8 -> Lv.9', count: 45 },
+  { step: 'Lv.9 -> Lv.10', count: 50 },
+];
