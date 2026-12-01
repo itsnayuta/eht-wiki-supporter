@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
+import { NAV_GROUPS } from '../src/i18n/translations';
 import App from '../src/App.vue';
 import SiteNavigation from '../src/components/SiteNavigation.vue';
 import AttackSpeedCalculator from '../src/components/AttackSpeedCalculator.vue';
@@ -44,10 +45,20 @@ describe('Vue Component Rendering Verification', () => {
     expect(visibleText).toContain('Tác giả: Đạo nhân - Uyển Nhi Tương Tư');
     expect(html).toMatch(/href="https:\/\/discord\.gg\/KKRZhUFUbC"[^>]*>Chiến Thần Hội<\/a>/);
     expect(html).toMatch(/href="https:\/\/www\.youtube\.com\/@its-suns"[^>]*>Suns so bad<\/a>/);
-    expect(visibleText).not.toContain('Tác giả gốc: Andante An가자미');
-    expect(visibleText).not.toContain('Chỉnh sửa: Bell 꼬벨');
     expect(visibleText).not.toContain('Thuật ngữ Việt hóa đối chiếu');
     expect(visibleText).not.toMatch(/[가-힣]/);
+  });
+
+  it('uses the shared footer in every section', async () => {
+    const expected = 'Tác giả: Đạo nhân - Uyển Nhi Tương Tư Cộng đồng Discord: Chiến Thần Hội Youtube: Suns so bad';
+
+    for (const activeTab of NAV_GROUPS.flatMap(group => group.items)) {
+      const app = createSSRApp({ ...App, data: () => ({ ...App.data(), activeTab }) });
+      const html = await renderToString(app);
+      const footer = html.match(/<div class="maker">(.*?)<\/div><\/main>/s)?.[1] ?? '';
+
+      expect(stripTags(footer)).toBe(expected);
+    }
   });
 
   it('renders every standalone component cleanly in Vietnamese', async () => {

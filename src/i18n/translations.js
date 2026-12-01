@@ -50,7 +50,6 @@ export const VI_TEXT = {
     inputPlaceholder: 'Nhập',
     noteHeading: 'Lưu ý quan trọng',
     guideHeading: 'Hướng dẫn sử dụng',
-    creditCreator: 'Tác giả gốc',
   },
   attack: {
     title: 'Máy Tính Tốc Độ Đánh (ATK SPD)',

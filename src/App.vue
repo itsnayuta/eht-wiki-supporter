@@ -46,7 +46,6 @@
           <div>Tác giả: Đạo nhân - Uyển Nhi Tương Tư</div>
           <div>Cộng đồng Discord: <a href="https://discord.gg/KKRZhUFUbC" target="_blank" rel="noopener noreferrer">Chiến Thần Hội</a></div>
           <div>Youtube: <a href="https://www.youtube.com/@its-suns" target="_blank" rel="noopener noreferrer">Suns so bad</a></div>
-          <div v-if="activeTab === 'move' || activeTab === 'kills'">{{ t.common.creditCreator }}: Bell 꼬벨</div>
         </div>
       </main>
     </div>
